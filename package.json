@@ -47,7 +47,7 @@
     "typecheck": "tsc --noEmit",
     "lint": "expo lint",
     "build:web": "expo export --platform web",
-    "deploy:web": "npm run build:web && npx firebase-tools deploy --only hosting"
+    "build:pages": "expo export --platform web && cp dist/index.html dist/404.html && touch dist/.nojekyll"
   },
   "private": true,
   "jest": {

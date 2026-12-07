@@ -7,16 +7,13 @@
     <title>%WEB_TITLE%</title>
     <meta name="description" content="Te recuerda tomar tus medicamentos a tiempo. Fácil de usar a cualquier edad." />
     <meta name="theme-color" content="#12103a" />
-    <link rel="manifest" href="/manifest.json" />
-    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="mobile-web-app-capable" content="yes" />
-    <meta name="apple-mobile-web-app-title" content="Mis medicinas" />
+    <meta name="apple-mobile-web-app-title" content="MedTime" />
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
     <!-- Vista previa al compartir el enlace -->
-    <meta property="og:title" content="Mis medicinas" />
+    <meta property="og:title" content="MedTime" />
     <meta property="og:description" content="Te recuerda tomar tus medicamentos a tiempo." />
-    <meta property="og:image" content="/logo512.png" />
     <!-- The `react-native-web` recommended style reset: https://necolas.github.io/react-native-web/docs/setup/#root-element -->
     <style id="expo-reset">
       html,
@@ -105,20 +102,41 @@
         window.__installPrompt = e;
         window.dispatchEvent(new Event('installpromptready'));
       });
-      if ('serviceWorker' in navigator) {
-        window.addEventListener('load', function () {
-          navigator.serviceWorker.register('/sw.js').catch(function () {});
-        });
-      }
+      // La app puede vivir en una subcarpeta (GitHub Pages: /MedTime/). Expo corrige
+      // la ruta de su propio ícono; de ahí se toma la base para el manifiesto, el
+      // ícono de iPhone y el service worker, que permiten instalarla.
+      (function () {
+        function base() {
+          var icon = document.querySelector('link[rel="icon"]');
+          var href = (icon && icon.getAttribute('href')) || '/favicon.ico';
+          return href.slice(0, href.lastIndexOf('/') + 1) || '/';
+        }
+        function setup() {
+          var b = base();
+          [['manifest', 'manifest.json'], ['apple-touch-icon', 'apple-touch-icon.png']].forEach(function (x) {
+            var l = document.createElement('link');
+            l.rel = x[0];
+            l.href = b + x[1];
+            document.head.appendChild(l);
+          });
+          if ('serviceWorker' in navigator) {
+            window.addEventListener('load', function () {
+              navigator.serviceWorker.register(b + 'sw.js', { scope: b }).catch(function () {});
+            });
+          }
+        }
+        if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', setup);
+        else setup();
+      })();
     </script>
   </head>
 
   <body>
-    <noscript><p style="position:fixed;top:16px;left:0;right:0;margin:0;text-align:center;color:inherit;font:500 14px ui-monospace,Menlo,monospace">Activa JavaScript para usar Mis medicinas.</p></noscript>
+    <noscript><p style="position:fixed;top:16px;left:0;right:0;margin:0;text-align:center;color:inherit;font:500 14px ui-monospace,Menlo,monospace">Activa JavaScript para usar MedTime.</p></noscript>
     <div id="root">
-      <div class="boot" role="status" aria-label="Cargando Mis medicinas">
+      <div class="boot" role="status" aria-label="Cargando MedTime">
         <div class="pill"><i></i><i></i></div>
-        <div>Mis medicinas</div>
+        <div>MedTime</div>
         <div class="dots"><b></b><b></b><b></b></div>
       </div>
     </div>

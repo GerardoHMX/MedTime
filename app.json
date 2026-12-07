@@ -1,6 +1,6 @@
 {
   "expo": {
-    "name": "Mis medicinas",
+    "name": "MedTime",
     "slug": "mis-medicinas-arcade",
     "version": "1.0.0",
     "orientation": "portrait",
@@ -25,8 +25,8 @@
     "web": {
       "favicon": "./assets/favicon.png",
       "output": "single",
-      "name": "Mis medicinas",
-      "shortName": "Mis medicinas",
+      "name": "MedTime",
+      "shortName": "MedTime",
       "themeColor": "#12103A",
       "backgroundColor": "#12103A",
       "lang": "es"
@@ -63,7 +63,8 @@
     ],
     "scheme": "mismedicinasarcade",
     "experiments": {
-      "typedRoutes": true
+      "typedRoutes": true,
+      "baseUrl": "/MedTime"
     },
     "backgroundColor": "#12103A"
   }

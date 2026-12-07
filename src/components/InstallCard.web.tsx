@@ -62,7 +62,7 @@ export function InstallCard() {
     await prompt.prompt();
     const { outcome } = await prompt.userChoice;
     window.__installPrompt = undefined;
-    if (outcome === 'accepted') showSnack('¡Listo! Encontrarás Mis medicinas en tu pantalla de inicio.');
+    if (outcome === 'accepted') showSnack('¡Listo! Encontrarás MedTime en tu pantalla de inicio.');
   };
 
   return (
@@ -71,7 +71,7 @@ export function InstallCard() {
         <Capsule color={c.red} width={56} />
         <View style={{ flex: 1 }}>
           <T weight="black" size={19}>
-            Instala Mis medicinas
+            Instala MedTime
           </T>
           <T size={16} color={c.soft}>
             Ábrela desde tu pantalla de inicio, como cualquier app.
@@ -99,7 +99,7 @@ export function InstallCard() {
 export function ShareAppButton() {
   const url = WEB_URL || (typeof location !== 'undefined' ? location.origin : '');
   if (!url) return null;
-  const text = 'Te recomiendo Mis medicinas para recordar tus medicamentos';
+  const text = 'Te recomiendo MedTime para recordar tus medicamentos';
   return (
     <Btn
       icon="share"
@@ -107,7 +107,7 @@ export function ShareAppButton() {
       onPress={async () => {
         try {
           if (navigator.share) {
-            await navigator.share({ title: 'Mis medicinas', text, url });
+            await navigator.share({ title: 'MedTime', text, url });
             return;
           }
           await navigator.clipboard.writeText(`${text}: ${url}`);

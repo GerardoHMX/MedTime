@@ -105,7 +105,7 @@ async function doReschedule(data: AppData) {
     const payload: DoseNotificationData = { kind: 'reopen' };
     await Notifications.scheduleNotificationAsync({
       content: {
-        title: 'Abre Mis medicinas',
+        title: 'Abre MedTime',
         body: 'Ábrela un momento para seguir recibiendo tus recordatorios.',
         data: { ...payload },
       },

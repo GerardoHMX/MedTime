@@ -48,7 +48,7 @@ export function AppLoader({ visible = true }: { visible?: boolean }) {
     <Animated.View
       pointerEvents={visible ? 'auto' : 'none'}
       accessibilityRole="progressbar"
-      accessibilityLabel="Cargando Mis medicinas"
+      accessibilityLabel="Cargando MedTime"
       style={{
         position: 'absolute',
         top: 0,
@@ -80,7 +80,7 @@ export function AppLoader({ visible = true }: { visible?: boolean }) {
         <View style={{ flex: 1, backgroundColor: '#FF3B4E' }} />
         <View style={{ flex: 1, backgroundColor: '#F4F4F8' }} />
       </Animated.View>
-      <Text style={{ color: '#FFD23F', fontSize: 16, fontWeight: '900', letterSpacing: 3 }}>MIS MEDICINAS</Text>
+      <Text style={{ color: '#FFD23F', fontSize: 16, fontWeight: '900', letterSpacing: 3 }}>MEDTIME</Text>
       <View style={{ flexDirection: 'row', gap: 8 }}>
         {dots.map((d, i) => (
           <Animated.View

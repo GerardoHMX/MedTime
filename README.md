@@ -4,6 +4,8 @@
 
 **MedTime** te recuerda tomar tus medicamentos a tiempo. Tiene un diseño de videojuego retro de cápsulas, colorido y fácil de entender a cualquier edad. Funciona en **iPhone, Android y web** con un solo código.
 
+**▶ Úsala ahora desde el navegador:** https://gerardohmx.github.io/MedTime/
+
 > Esta app no sustituye las indicaciones de un médico.
 
 ---
@@ -73,6 +75,19 @@ Al tocar un día ves qué tomas se cumplieron.
 
 ---
 
+## Instalarla en tu teléfono desde la web
+
+Abre **https://gerardohmx.github.io/MedTime/** en el teléfono:
+
+- **Android (Chrome):** entra a **Ajustes → Instalar y compartir → Instalar en este dispositivo**, o abre el menú ⋮ y elige **«Instalar app»**.
+- **iPhone (Safari):** toca **Compartir** (el cuadro con la flecha hacia arriba), luego **«Agregar a pantalla de inicio»** y **«Agregar»**.
+
+Queda como una app más, con su ícono, y abre aunque no haya internet.
+
+> **Importante:** desde el navegador **las alarmas no suenan con la app cerrada**; ningún navegador lo garantiza. Para recibir alarmas usa la app de teléfono (opciones A o C de la siguiente sección).
+
+---
+
 ## Cómo probarla
 
 ### Requisitos
@@ -99,12 +114,11 @@ npm run web
 ```
 Se abre en el navegador. Para verla como en un celular, abre las herramientas de desarrollador (`Cmd + Option + I`) y activa la vista de dispositivo (`Cmd + Shift + M`).
 
-### Opción C · Como app instalable (botón «Instalar»)
+### Opción C · APK de Android (alarmas reales, sin Expo Go)
 ```bash
-npm run build:web
-npx serve dist
+npx eas-cli@latest build -p android --profile preview
 ```
-Abre la dirección que muestra la terminal en Chrome y ve a **Ajustes → Instalar y compartir**.
+EAS te da un enlace para descargar e instalar el APK. Su plan gratuito tiene un número limitado de compilaciones al mes.
 
 ### Qué probar
 1. **Ajustes → Probar alarma en 5 segundos** y bloquea el teléfono: debe sonar.
@@ -159,10 +173,17 @@ design/propuesta-arcade/  Propuesta de diseño original (referencia)
 docs/                  Portada y capturas del README
 ```
 
-### Publicar (gratis)
-- **Web instalable** en Firebase Hosting: ejecuta `npx firebase-tools login`, luego `npx firebase-tools use --add` y por último `npm run deploy:web`.
-- **APK de Android** con EAS Build: ejecuta `npx eas-cli@latest build -p android --profile preview` y pon el enlace en `src/lib/config.ts`.
-- **iPhone (app nativa):** necesita una cuenta de Apple Developer, que es de pago. Mientras tanto, en iPhone se puede usar la versión web instalada.
+### Publicación web (GitHub Pages, gratis)
+Cada push a `main` ejecuta `.github/workflows/pages.yml`, que corre las pruebas, genera la versión web (`npm run build:pages`) y la publica en **https://gerardohmx.github.io/MedTime/**.
+
+- **Subcarpeta:** la app vive en `/MedTime/`, configurado en `experiments.baseUrl` de `app.json`. Si el repositorio cambia de nombre, actualízalo ahí y en `WEB_URL` de `src/lib/config.ts`.
+- **`404.html`:** es una copia de la app, para que recargar una pantalla interna (por ejemplo `/MedTime/medicinas`) funcione.
+- **`.nojekyll`:** evita que GitHub Pages ignore la carpeta `_expo`.
+- **Primera vez:** en GitHub, ve a **Settings → Pages → Source** y elige **«GitHub Actions»**.
+
+### Otras plataformas
+- **APK de Android** con EAS Build: pon el enlace de descarga en `ANDROID_APK_URL` (`src/lib/config.ts`). En Android aparecerá «Descargar app para Android».
+- **iPhone (app nativa):** necesita una cuenta de Apple Developer, que es de pago. Mientras tanto, en iPhone se usa la versión web instalada.
 
 ### Actualizar la portada
 `docs/portada.png` se genera desde `docs/portada.html` con Chrome sin ventana:

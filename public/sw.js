@@ -1,10 +1,12 @@
 // Service worker mínimo: permite instalar la app y abrirla sin conexión.
+// Funciona en la raíz o en una subcarpeta (GitHub Pages: /MedTime/): toma la base de su "scope".
 // - Páginas: primero la red (siempre la versión más nueva) y, sin conexión, la copia guardada.
-// - Archivos de /_expo/static y /assets: llevan un hash en el nombre, así que se pueden guardar.
-const CACHE = 'mis-medicinas-v1';
+// - Archivos de _expo/static y assets: llevan un hash en el nombre, así que se pueden guardar.
+const CACHE = 'medtime-v1';
+const BASE = new URL(self.registration.scope).pathname;
 
 self.addEventListener('install', (event) => {
-  event.waitUntil(caches.open(CACHE).then((c) => c.addAll(['/', '/manifest.json', '/logo192.png'])));
+  event.waitUntil(caches.open(CACHE).then((c) => c.addAll([BASE, BASE + 'manifest.json', BASE + 'logo192.png'])));
   self.skipWaiting();
 });
 
@@ -19,23 +21,23 @@ self.addEventListener('activate', (event) => {
 
 self.addEventListener('fetch', (event) => {
   const req = event.request;
-  if (req.method !== 'GET' || new URL(req.url).origin !== self.location.origin) return;
+  const url = new URL(req.url);
+  if (req.method !== 'GET' || url.origin !== self.location.origin) return;
 
   if (req.mode === 'navigate') {
     event.respondWith(
       fetch(req)
         .then((res) => {
           const copy = res.clone();
-          caches.open(CACHE).then((c) => c.put('/', copy));
+          caches.open(CACHE).then((c) => c.put(BASE, copy));
           return res;
         })
-        .catch(() => caches.match('/')),
+        .catch(() => caches.match(BASE)),
     );
     return;
   }
 
-  const path = new URL(req.url).pathname;
-  if (path.startsWith('/_expo/static/') || path.startsWith('/assets/')) {
+  if (url.pathname.startsWith(BASE + '_expo/static/') || url.pathname.startsWith(BASE + 'assets/')) {
     event.respondWith(
       caches.match(req).then(
         (hit) =>

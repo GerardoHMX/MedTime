@@ -71,7 +71,7 @@ export async function saveBackupFile(json: string, fileName: string): Promise<'s
   file.create();
   await file.write(json);
   if (!(await Sharing.isAvailableAsync())) return 'unavailable';
-  await Sharing.shareAsync(file.uri, { mimeType: 'application/json', UTI: 'public.json', dialogTitle: 'Guardar respaldo de Mis medicinas' });
+  await Sharing.shareAsync(file.uri, { mimeType: 'application/json', UTI: 'public.json', dialogTitle: 'Guardar respaldo de MedTime' });
   return 'shared';
 }
 

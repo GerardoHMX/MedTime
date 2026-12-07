@@ -17,7 +17,7 @@ export function ShareAppButton() {
       icon="share"
       label="Compartir la app"
       onPress={() =>
-        Share.share({ message: `Te recomiendo Mis medicinas para recordar tus medicamentos: ${WEB_URL}` }).catch(() => {})
+        Share.share({ message: `Te recomiendo MedTime para recordar tus medicamentos: ${WEB_URL}` }).catch(() => {})
       }
     />
   );

@@ -29,11 +29,11 @@ export function parseBackup(text: string): ParsedBackup {
   try {
     raw = JSON.parse(text);
   } catch {
-    return { ok: false, error: 'El archivo no se pudo leer. ¿Es un respaldo de Mis medicinas?' };
+    return { ok: false, error: 'El archivo no se pudo leer. ¿Es un respaldo de MedTime?' };
   }
   const b = raw as Partial<BackupFile>;
   if (!b || b.app !== 'mis-medicinas' || !b.data || typeof b.data !== 'object') {
-    return { ok: false, error: 'Este archivo no es un respaldo de Mis medicinas.' };
+    return { ok: false, error: 'Este archivo no es un respaldo de MedTime.' };
   }
   if ((b.format ?? 0) > 1) {
     return { ok: false, error: 'Este respaldo es de una versión más nueva de la app. Actualiza la app e inténtalo de nuevo.' };
