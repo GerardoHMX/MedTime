@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Alarma</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&amp;family=Nunito:wght@700;800;900&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#0B0930}
+a{color:#FFD23F;text-decoration:none}
+.press:active{transform:translateY(6px);box-shadow:0 0 0 #000 !important}
+@keyframes bounce{0%,100%{transform:translateY(0) rotate(-20deg)}50%{transform:translateY(-16px) rotate(-12deg)}}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.35}}
+@keyframes ring{0%{transform:scale(.7);opacity:.8}100%{transform:scale(1.5);opacity:0}}
+.bounce{animation:bounce 1s ease-in-out infinite}
+.blink{animation:blink 1.2s steps(2) infinite}
+.ring{animation:ring 1.6s ease-out infinite}
+@media (prefers-reduced-motion: reduce){.bounce,.blink,.ring{animation:none}}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; padding: 16px 18px 22px; display: flex; flex-direction: column; align-items: center; justify-content: space-between; gap: 10px; background-color: #12103A; background-image: linear-gradient(rgba(255,255,255,.04) 2px, transparent 2px), linear-gradient(90deg, rgba(255,255,255,.04) 2px, transparent 2px); background-size: 24px 24px; font-family: 'Nunito', system-ui, sans-serif; color: #FFFFFF; overflow: hidden">
+
+  <a href="Main.dc.html" style="align-self: flex-start; display: flex; align-items: center; gap: 8px; min-height: 44px; font-size: 19px; font-weight: 900">
+    <svg width="20" height="20" viewBox="0 0 9 9" aria-hidden="true" shape-rendering="crispEdges"><path d="M4 1h1v1H4v1H3v1h6v1H3v1h1v1h1v1H4V7H3V6H2V5H1V4h1V3h1V2h1z" fill="#FFD23F"></path></svg>
+    Volver
+  </a>
+
+  <!-- Hora -->
+  <div style="display: flex; flex-direction: column; align-items: center; gap: 14px">
+    <h1 class="blink" style="margin: 0; font-family: 'Press Start 2P', monospace; font-size: 20px; line-height: 1.5; color: #FFD23F; text-align: center">¡HORA DE TU<br>MEDICINA!</h1>
+    <span style="font-family: 'Press Start 2P', monospace; font-size: 56px; line-height: 1; color: #FFFFFF; text-shadow: 5px 5px 0 #000">16:00</span>
+  </div>
+
+  <!-- Cápsula que rebota con ondas -->
+  <div style="position: relative; width: 240px; height: 160px; display: flex; align-items: center; justify-content: center">
+    <div class="ring" style="position: absolute; width: 160px; height: 160px; border: 4px solid #FF3B4E; border-radius: 50%"></div>
+    <div class="ring" style="position: absolute; width: 160px; height: 160px; border: 4px solid #FFD23F; border-radius: 50%; animation-delay: .8s"></div>
+    <div class="bounce" role="img" aria-label="Cápsula roja y blanca" style="width: 160px; height: 68px; display: flex; border: 5px solid #000; border-radius: 34px; overflow: hidden; box-shadow: 6px 6px 0 rgba(0,0,0,.6)">
+      <div style="flex: 1; background: #FF3B4E; box-shadow: inset 0 -10px 0 #C21E33"></div>
+      <div style="flex: 1; background: #F4F4F8; box-shadow: inset 0 -10px 0 #C9CBD8"></div>
+    </div>
+  </div>
+
+  <!-- Qué tomar y cómo -->
+  <div style="display: flex; flex-direction: column; align-items: center; gap: 12px; text-align: center">
+    <span style="font-size: 38px; font-weight: 900; line-height: 1.05">Amoxicilina</span>
+    <span style="font-size: 26px; font-weight: 900; color: #E3E8FF">500 mg · 1 cápsula</span>
+    <div style="display: flex; align-items: center; gap: 10px; padding: 10px 18px; background: #1E1A5C; border: 3px solid #FFD23F; box-shadow: 4px 4px 0 #000">
+      <svg width="26" height="26" viewBox="0 0 9 9" aria-hidden="true" shape-rendering="crispEdges"><path d="M1 1h1v3h1V1h1v3H3v4H2V4H1zM6 1h2v7H7V5H6z" fill="#FFD23F"></path></svg>
+      <span style="font-size: 24px; font-weight: 900">Con alimentos</span>
+    </div>
+  </div>
+
+  <sc-if value="{{done}}" hint-placeholder-val="{{false}}">
+    <div style="width: 100%; display: flex; flex-direction: column; gap: 14px">
+      <div role="status" style="padding: 18px; background: #2BD96B; color: #06240F; border: 4px solid #000; box-shadow: 6px 6px 0 #000; text-align: center; font-family: 'Press Start 2P', monospace; font-size: 18px; line-height: 1.5">¡+100!<br>BIEN HECHO</div>
+      <a href="Main.dc.html" class="press" style="height: 64px; display: flex; align-items: center; justify-content: center; background: #FFD23F; color: #12103A; border: 4px solid #000; box-shadow: 0 6px 0 #000; font-size: 21px; font-weight: 900">Volver al inicio</a>
+    </div>
+  </sc-if>
+  <sc-if value="{{waiting}}" hint-placeholder-val="{{true}}">
+    <div style="width: 100%; display: flex; flex-direction: column; gap: 14px">
+      <button type="button" class="press" onClick="{{take}}" style="height: 88px; border: 4px solid #000; background: #2BD96B; color: #06240F; box-shadow: 0 7px 0 #000; font-family: 'Press Start 2P', monospace; font-size: 24px; cursor: pointer">¡YA LA TOMÉ!</button>
+      <div style="display: flex; gap: 10px">
+        <a href="Main.dc.html" class="press" style="flex: 1; height: 62px; display: flex; align-items: center; justify-content: center; gap: 8px; background: #1E1A5C; color: #FFFFFF; border: 3px solid #000; box-shadow: 0 5px 0 #000; font-size: 19px; font-weight: 900">
+          <svg width="20" height="20" viewBox="0 0 9 9" aria-hidden="true" shape-rendering="crispEdges"><path d="M3 0h3v1h1v1h1v5H7v1H6v1H3V8H2V7H1V2h1V1h1zM4 2v3h2V4H5V2z" fill="#FFFFFF"></path></svg>
+          En 10 min
+        </a>
+        <button type="button" class="press" onClick="{{speak}}" style="flex: 1; height: 62px; display: flex; align-items: center; justify-content: center; gap: 8px; background: #1E1A5C; color: #FFFFFF; border: 3px solid #000; box-shadow: 0 5px 0 #000; font-family: 'Nunito', sans-serif; font-size: 19px; font-weight: 900; cursor: pointer">
+          <svg width="20" height="20" viewBox="0 0 9 9" aria-hidden="true" shape-rendering="crispEdges"><path d="M0 3h2V2h1V1h1v7H3V7H2V6H0zM6 2h1v1h1v3H7v1H6V6h1V3H6z" fill="#FFFFFF"></path></svg>
+          Escuchar
+        </button>
+      </div>
+    </div>
+  </sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { done: false };
+  }
+  renderVals() {
+    return {
+      done: this.state.done,
+      waiting: !this.state.done,
+      take: () => this.setState({ done: true }),
+      speak: () => {
+        try {
+          const u = new SpeechSynthesisUtterance('Es hora de tomar Amoxicilina, 500 miligramos, una cápsula, con alimentos.');
+          u.lang = 'es-US';
+          window.speechSynthesis.cancel();
+          window.speechSynthesis.speak(u);
+        } catch (e) {}
+      }
+    };
+  }
+}
+</script>
+</body>
+</html>

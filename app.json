@@ -1,0 +1,70 @@
+{
+  "expo": {
+    "name": "Mis medicinas",
+    "slug": "mis-medicinas-arcade",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "dark",
+    "ios": {
+      "supportsTablet": true
+    },
+    "android": {
+      "adaptiveIcon": {
+        "backgroundColor": "#12103A",
+        "foregroundImage": "./assets/android-icon-foreground.png",
+        "backgroundImage": "./assets/android-icon-background.png",
+        "monochromeImage": "./assets/android-icon-monochrome.png"
+      },
+      "predictiveBackGestureEnabled": false,
+      "permissions": [
+        "android.permission.SCHEDULE_EXACT_ALARM",
+        "android.permission.POST_NOTIFICATIONS"
+      ]
+    },
+    "web": {
+      "favicon": "./assets/favicon.png",
+      "output": "single",
+      "name": "Mis medicinas",
+      "shortName": "Mis medicinas",
+      "themeColor": "#12103A",
+      "backgroundColor": "#12103A",
+      "lang": "es"
+    },
+    "plugins": [
+      "expo-router",
+      "expo-status-bar",
+      "expo-sqlite",
+      "expo-font",
+      [
+        "expo-notifications",
+        {
+          "color": "#FFD23F",
+          "enableRemoteNotifications": false
+        }
+      ],
+      [
+        "expo-splash-screen",
+        {
+          "image": "./assets/splash-icon.png",
+          "imageWidth": 180,
+          "backgroundColor": "#12103A"
+        }
+      ],
+      "expo-sharing",
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "Mis medicinas usa tus fotos para guardar la imagen de la caja de tus medicamentos.",
+          "cameraPermission": "Mis medicinas usa la cámara para tomar una foto de la caja de tus medicamentos y evitar confusiones.",
+          "microphonePermission": false
+        }
+      ]
+    ],
+    "scheme": "mismedicinasarcade",
+    "experiments": {
+      "typedRoutes": true
+    },
+    "backgroundColor": "#12103A"
+  }
+}

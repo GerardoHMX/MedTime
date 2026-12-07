@@ -1,0 +1,26 @@
+{
+  "short_name": "Mis medicinas",
+  "name": "Mis medicinas · Recordatorio de medicamentos",
+  "description": "Te recuerda tomar tus medicamentos a tiempo.",
+  "lang": "es",
+  "icons": [
+    {
+      "src": "/logo192.png",
+      "type": "image/png",
+      "sizes": "192x192",
+      "purpose": "any"
+    },
+    {
+      "src": "/logo512.png",
+      "type": "image/png",
+      "sizes": "512x512",
+      "purpose": "any"
+    }
+  ],
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "theme_color": "#12103A",
+  "background_color": "#12103A"
+}

@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Mis medicinas</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&amp;family=Nunito:wght@700;800;900&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#0B0930}
+a{color:#FFD23F;text-decoration:none}
+.press:active{transform:translateY(5px);box-shadow:0 0 0 #000 !important}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; padding: 14px 18px 0; display: flex; flex-direction: column; gap: 12px; background-color: #12103A; background-image: linear-gradient(rgba(255,255,255,.04) 2px, transparent 2px), linear-gradient(90deg, rgba(255,255,255,.04) 2px, transparent 2px); background-size: 24px 24px; font-family: 'Nunito', system-ui, sans-serif; color: #FFFFFF; overflow: hidden">
+
+  <div style="display: flex; align-items: center; justify-content: space-between">
+    <a href="Main.dc.html" style="display: flex; align-items: center; gap: 8px; min-height: 44px; font-size: 19px; font-weight: 900">
+      <svg width="20" height="20" viewBox="0 0 9 9" aria-hidden="true" shape-rendering="crispEdges"><path d="M4 1h1v1H4v1H3v1h6v1H3v1h1v1h1v1H4V7H3V6H2V5H1V4h1V3h1V2h1z" fill="#FFD23F"></path></svg>
+      Inicio
+    </a>
+    <span style="font-family: 'Press Start 2P', monospace; font-size: 12px; color: #9FB4FF">4 MEDICINAS</span>
+  </div>
+  <div style="display: flex; align-items: center; justify-content: space-between; gap: 10px">
+    <h1 style="margin: 0; font-family: 'Press Start 2P', monospace; font-size: 20px; line-height: 1.3; color: #FFD23F">MIS<br>MEDICINAS</h1>
+    <a href="Agregar.dc.html" class="press" style="height: 56px; padding: 0 16px; display: flex; align-items: center; justify-content: center; background: #FFD23F; color: #12103A; border: 4px solid #000; box-shadow: 0 5px 0 #000; font-family: 'Press Start 2P', monospace; font-size: 14px">+ AGREGAR</a>
+  </div>
+
+  <!-- 3 tarjetas a la vista; la cuarta asoma para invitar a deslizar -->
+  <div style="flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 14px; padding: 4px 8px 24px 0; margin-right: -8px">
+    <sc-for list="{{meds}}" as="m" hint-placeholder-count="4">
+      <div style="flex: none; height: 208px; box-sizing: border-box; display: flex; flex-direction: column; justify-content: space-between; padding: 14px; background: #1E1A5C; border: 4px solid {{m.border}}; box-shadow: 5px 5px 0 #000">
+        <div style="display: flex; align-items: center; gap: 14px">
+          <div style="width: 58px; height: 28px; flex: none; display: flex; border: 3px solid #000; border-radius: 14px; overflow: hidden; transform: rotate(-20deg)">
+            <div style="flex: 1; background: {{m.color}}"></div>
+            <div style="flex: 1; background: #F4F4F8"></div>
+          </div>
+          <div style="flex: 1; display: flex; flex-direction: column; gap: 2px; min-width: 0">
+            <span style="font-size: 25px; font-weight: 900; line-height: 1.1">{{m.name}}</span>
+            <span style="font-size: 19px; font-weight: 800; color: #E3E8FF">{{m.detail}}</span>
+          </div>
+          <a href="Agregar.dc.html" aria-label="Editar {{m.name}}" class="press" style="width: 48px; height: 48px; flex: none; display: flex; align-items: center; justify-content: center; background: #12103A; border: 3px solid #000; box-shadow: 0 4px 0 #000">
+            <svg width="22" height="22" viewBox="0 0 10 10" aria-hidden="true" shape-rendering="crispEdges"><path d="M7 0h1v1h1v1h1v1H9v1H8v1H7v1H6v1H5v1H4v1H3v1H0V7h1V6h1V5h1V4h1V3h1V2h1V1h1z" fill="#FFD23F"></path></svg>
+          </a>
+        </div>
+        <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px">
+          <sc-for list="{{m.times}}" as="t" hint-placeholder-count="2">
+            <span style="padding: 6px 8px; background: #12103A; border: 2px solid #9FB4FF; font-family: 'Press Start 2P', monospace; font-size: 13px">{{t}}</span>
+          </sc-for>
+          <span style="font-family: 'Press Start 2P', monospace; font-size: 12px; color: #9FB4FF">{{m.level}}</span>
+        </div>
+        <div style="display: flex; flex-direction: column; gap: 6px">
+          <div style="display: flex; align-items: center; gap: 10px">
+            <span style="font-family: 'Press Start 2P', monospace; font-size: 11px; color: #9FB4FF">RESERVA</span>
+            <div role="img" aria-label="Reserva: {{m.stockText}}" style="flex: 1; display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); gap: 3px; padding: 3px; background: #000">
+              <sc-for list="{{m.bar}}" as="seg" hint-placeholder-count="10">
+                <div style="height: 14px; background: {{seg}}"></div>
+              </sc-for>
+            </div>
+          </div>
+          <span style="font-size: 18px; font-weight: 900; color: {{m.stockColor}}">{{m.stockText}}</span>
+        </div>
+      </div>
+    </sc-for>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const list = [
+      { name: 'Amoxicilina', detail: '500 mg · 1 cápsula', color: '#FF3B4E', times: ['08:00', '16:00', '00:00'], level: 'DÍA 3/7', days: 5, max: 7 },
+      { name: 'Metformina', detail: '850 mg · 1 tableta', color: '#3BA7FF', times: ['08:30', '20:30'], level: 'CONTINUO', days: 3, max: 30 },
+      { name: 'Losartán', detail: '50 mg · 1 tableta', color: '#FFD23F', times: ['09:00'], level: 'CONTINUO', days: 24, max: 30 },
+      { name: 'Vitamina D', detail: '10 gotas', color: '#2BD96B', times: ['21:00'], level: 'CONTINUO', days: 30, max: 30 }
+    ];
+    return {
+      meds: list.map((m) => {
+        const low = m.days <= 5 && m.level === 'CONTINUO';
+        const filled = Math.max(1, Math.round((m.days / m.max) * 10));
+        const on = low ? '#FF3B4E' : '#2BD96B';
+        return {
+          ...m,
+          border: low ? '#FF3B4E' : '#000',
+          bar: Array.from({ length: 10 }, (_, i) => (i < filled ? on : '#2A2670')),
+          stockText: low ? '¡Quedan ' + m.days + ' días! Hay que reponer.' : 'Alcanza para ' + m.days + ' días',
+          stockColor: low ? '#FF9AA3' : '#B8F5CF'
+        };
+      })
+    };
+  }
+}
+</script>
+</body>
+</html>

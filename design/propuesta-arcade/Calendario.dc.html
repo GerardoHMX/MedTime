@@ -1,0 +1,206 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Mi calendario</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&amp;family=Nunito:wght@700;800;900&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#0B0930}
+a{color:#FFD23F;text-decoration:none}
+.press:active{transform:translateY(4px);box-shadow:0 0 0 #000 !important}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; padding: 14px 18px 18px; display: flex; flex-direction: column; justify-content: space-between; gap: 10px; background-color: #12103A; background-image: linear-gradient(rgba(255,255,255,.04) 2px, transparent 2px), linear-gradient(90deg, rgba(255,255,255,.04) 2px, transparent 2px); background-size: 24px 24px; font-family: 'Nunito', system-ui, sans-serif; color: #FFFFFF; overflow: hidden">
+
+  <div style="display: flex; align-items: center; justify-content: space-between; gap: 10px">
+    <a href="Main.dc.html" style="display: flex; align-items: center; gap: 8px; min-height: 44px; font-size: 19px; font-weight: 900">
+      <svg width="20" height="20" viewBox="0 0 9 9" aria-hidden="true" shape-rendering="crispEdges"><path d="M4 1h1v1H4v1H3v1h6v1H3v1h1v1h1v1H4V7H3V6H2V5H1V4h1V3h1V2h1z" fill="#FFD23F"></path></svg>
+      Inicio
+    </a>
+    <h1 style="margin: 0; font-family: 'Press Start 2P', monospace; font-size: 16px; color: #FFD23F">MI CALENDARIO</h1>
+  </div>
+
+  <!-- Semana / Mes -->
+  <div role="tablist" aria-label="Vista" style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); border: 4px solid #000; box-shadow: 4px 4px 0 #000">
+    <button type="button" role="tab" aria-selected="{{weekSel}}" onClick="{{showWeek}}" style="height: 48px; border: 0; background: {{weekBg}}; color: {{weekFg}}; font-family: 'Press Start 2P', monospace; font-size: 13px; cursor: pointer">SEMANA</button>
+    <button type="button" role="tab" aria-selected="{{monthSel}}" onClick="{{showMonth}}" style="height: 48px; border: 0; border-left: 4px solid #000; background: {{monthBg}}; color: {{monthFg}}; font-family: 'Press Start 2P', monospace; font-size: 13px; cursor: pointer">MES</button>
+  </div>
+
+  <!-- Leyenda -->
+  <div style="display: flex; justify-content: space-between; gap: 6px">
+    <span style="display: flex; align-items: center; gap: 6px; font-size: 15px; font-weight: 900"><span style="width: 18px; height: 18px; background: #2BD96B; border: 2px solid #000; display: flex; align-items: center; justify-content: center; color: #06240F; font-size: 12px">✓</span>Completo</span>
+    <span style="display: flex; align-items: center; gap: 6px; font-size: 15px; font-weight: 900"><span style="width: 18px; height: 18px; background: #FFD23F; border: 2px solid #000; display: flex; align-items: center; justify-content: center; color: #12103A; font-size: 12px">½</span>Parcial</span>
+    <span style="display: flex; align-items: center; gap: 6px; font-size: 15px; font-weight: 900"><span style="width: 18px; height: 18px; background: #FF3B4E; border: 2px solid #000; display: flex; align-items: center; justify-content: center; color: #2A0008; font-size: 12px">✗</span>Sin tomar</span>
+  </div>
+
+  <!-- ===== Vista SEMANA ===== -->
+  <sc-if value="{{isWeek}}" hint-placeholder-val="{{true}}">
+    <div style="flex: 1; display: flex; flex-direction: column; justify-content: space-between; gap: 8px">
+      <span style="font-family: 'Press Start 2P', monospace; font-size: 12px; color: #9FB4FF">30 NOV – 6 DIC</span>
+      <sc-for list="{{week}}" as="d" hint-placeholder-count="7">
+        <div style="display: flex; align-items: center; gap: 10px; padding: 8px 10px; background: #1E1A5C; border: 3px solid {{d.border}}; box-shadow: 4px 4px 0 #000">
+          <div style="width: 52px; flex: none; display: flex; flex-direction: column; align-items: center">
+            <span style="font-family: 'Press Start 2P', monospace; font-size: 10px; color: #9FB4FF">{{d.dow}}</span>
+            <span style="font-size: 24px; font-weight: 900; line-height: 1.1">{{d.num}}</span>
+          </div>
+          <div style="flex: 1; display: flex; flex-direction: column; gap: 6px; min-width: 0">
+            <div style="display: flex; gap: 4px">
+              <sc-for list="{{d.caps}}" as="c" hint-placeholder-count="6">
+                <div style="width: 30px; height: 14px; box-sizing: border-box; display: flex; border: 2px {{c.line}} {{c.edge}}; border-radius: 7px; overflow: hidden">
+                  <div style="flex: 1; background: {{c.left}}"></div>
+                  <div style="flex: 1; background: {{c.right}}"></div>
+                </div>
+              </sc-for>
+            </div>
+            <span style="font-size: 16px; font-weight: 900; color: {{d.labelColor}}">{{d.label}}</span>
+          </div>
+          <div style="width: 40px; height: 40px; flex: none; display: flex; align-items: center; justify-content: center; background: {{d.bg}}; color: {{d.fg}}; border: 3px solid #000; font-size: 22px; font-weight: 900">{{d.mark}}</div>
+        </div>
+      </sc-for>
+    </div>
+  </sc-if>
+
+  <!-- ===== Vista MES ===== -->
+  <sc-if value="{{isMonth}}" hint-placeholder-val="{{false}}">
+    <div style="flex: 1; display: flex; flex-direction: column; justify-content: space-between; gap: 10px">
+      <div style="display: flex; align-items: center; justify-content: space-between">
+        <button type="button" aria-label="Mes anterior" class="press" onClick="{{prevMonth}}" style="width: 44px; height: 44px; background: #1E1A5C; color: #FFD23F; border: 3px solid #000; box-shadow: 0 4px 0 #000; font-family: 'Press Start 2P', monospace; font-size: 14px; cursor: pointer">◀</button>
+        <span style="font-family: 'Press Start 2P', monospace; font-size: 14px">{{monthTitle}}</span>
+        <button type="button" aria-label="Mes siguiente" class="press" onClick="{{nextMonth}}" style="width: 44px; height: 44px; background: #1E1A5C; color: #FFD23F; border: 3px solid #000; box-shadow: 0 4px 0 #000; font-family: 'Press Start 2P', monospace; font-size: 14px; cursor: pointer">▶</button>
+      </div>
+      <div style="display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 5px">
+        <sc-for list="{{dows}}" as="w" hint-placeholder-count="7">
+          <span style="text-align: center; font-family: 'Press Start 2P', monospace; font-size: 11px; color: #9FB4FF">{{w}}</span>
+        </sc-for>
+        <sc-for list="{{cells}}" as="cell" hint-placeholder-count="35">
+          <button type="button" aria-label="{{cell.aria}}" onClick="{{cell.pick}}" style="height: 44px; padding: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; background: {{cell.bg}}; color: {{cell.fg}}; border: {{cell.border}}; outline: {{cell.ring}}; outline-offset: 1px; visibility: {{cell.vis}}; font-family: 'Nunito', sans-serif; cursor: pointer">
+            <span style="font-size: 17px; font-weight: 900; line-height: 1">{{cell.num}}</span>
+            <span style="font-size: 11px; font-weight: 900; line-height: 1.1">{{cell.mark}}</span>
+          </button>
+        </sc-for>
+      </div>
+      <span style="font-size: 16px; font-weight: 800; color: #D6DEFF">{{monthStats}}</span>
+
+      <!-- Detalle del día elegido -->
+      <div style="display: flex; flex-direction: column; gap: 8px; padding: 10px 12px; background: #1E1A5C; border: 3px solid #000; box-shadow: 4px 4px 0 #000">
+        <div style="display: flex; justify-content: space-between; align-items: center">
+          <span style="font-size: 18px; font-weight: 900">{{detailTitle}}</span>
+          <span style="font-family: 'Press Start 2P', monospace; font-size: 12px; color: {{detailColor}}">{{detailCount}}</span>
+        </div>
+        <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px">
+          <sc-for list="{{detail}}" as="x" hint-placeholder-count="6">
+            <span style="display: flex; align-items: center; justify-content: space-between; gap: 4px; padding: 4px 6px; background: #12103A; border: 2px solid {{x.color}}; font-size: 15px; font-weight: 900">{{x.time}}<span style="color: {{x.color}}">{{x.mark}}</span></span>
+          </sc-for>
+        </div>
+      </div>
+    </div>
+  </sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { view: 'week', month: 'dic', selected: 6 };
+  }
+  renderVals() {
+    const DOSES = [
+      { time: '00:00', color: '#FF3B4E' }, { time: '08:00', color: '#3BA7FF' }, { time: '09:00', color: '#FFD23F' },
+      { time: '16:00', color: '#FF3B4E' }, { time: '20:30', color: '#3BA7FF' }, { time: '21:00', color: '#2BD96B' }
+    ];
+    // Tomas registradas por día (6 al día). null = día que aún no llega.
+    const MONTHS = {
+      nov: { title: 'NOVIEMBRE 2026', name: 'noviembre', offset: 6, days: 30,
+        taken: [6,6,6,6,4,6,6,6,6,6,6,0,6,6,6,6,5,6,6,6,6,6,6,6,6,3,6,6,6,6] },
+      dic: { title: 'DICIEMBRE 2026', name: 'diciembre', offset: 1, days: 31,
+        taken: [6,6,4,6,6,3].concat(Array(25).fill(null)) }
+    };
+    const TODAY = { month: 'dic', day: 6 };
+    const status = (n, isToday) => (n === null ? 'future' : n === 6 ? 'full' : n === 0 && !isToday ? 'none' : 'part');
+    const STYLE = {
+      full: { bg: '#2BD96B', fg: '#06240F', mark: '✓', label: 'Completo', labelColor: '#B8F5CF' },
+      part: { bg: '#FFD23F', fg: '#12103A', mark: '½', label: 'Parcial', labelColor: '#FFE58A' },
+      none: { bg: '#FF3B4E', fg: '#2A0008', mark: '✗', label: 'Sin tomar', labelColor: '#FF9AA3' },
+      future: { bg: '#1E1A5C', fg: '#8C93C4', mark: '', label: '', labelColor: '#8C93C4' }
+    };
+    const s = this.state;
+    const m = MONTHS[s.month];
+
+    // Semana: lun 30 nov – dom 6 dic
+    const WEEK = [['LUN', 30, 'nov'], ['MAR', 1, 'dic'], ['MIÉ', 2, 'dic'], ['JUE', 3, 'dic'], ['VIE', 4, 'dic'], ['SÁB', 5, 'dic'], ['DOM', 6, 'dic']];
+    const week = WEEK.map(([dow, num, mk]) => {
+      const isToday = mk === TODAY.month && num === TODAY.day;
+      const n = MONTHS[mk].taken[num - 1];
+      const st = STYLE[status(n, isToday)];
+      return {
+        dow: isToday ? 'HOY' : dow, num,
+        border: isToday ? '#FFD23F' : '#000',
+        bg: st.bg, fg: st.fg, mark: st.mark,
+        label: isToday && n < 6 ? 'En curso · ' + n + ' de 6' : st.label + ' · ' + n + ' de 6',
+        labelColor: isToday && n < 6 ? '#FFE58A' : st.labelColor,
+        caps: DOSES.map((d, i) => (i < n
+          ? { left: d.color, right: '#F4F4F8', edge: '#000', line: 'solid' }
+          : { left: 'transparent', right: 'transparent', edge: isToday ? 'rgba(255,255,255,.45)' : '#FF3B4E', line: 'dashed' }))
+      };
+    });
+
+    // Mes
+    const cells = [];
+    for (let i = 0; i < m.offset; i++) cells.push({ num: '', mark: '', vis: 'hidden', bg: 'transparent', fg: '#fff', border: '0', ring: '0 solid transparent', aria: '', pick: () => {} });
+    for (let d = 1; d <= m.days; d++) {
+      const isToday = s.month === TODAY.month && d === TODAY.day;
+      const n = m.taken[d - 1];
+      const key = status(n, isToday);
+      const st = STYLE[key];
+      const sel = d === s.selected;
+      cells.push({
+        num: d, mark: isToday ? 'HOY' : st.mark, vis: 'visible',
+        bg: st.bg, fg: st.fg,
+        border: isToday ? '3px solid #FFFFFF' : '3px solid #000',
+        ring: sel ? '3px solid #FFD23F' : '0 solid transparent',
+        aria: d + ' de ' + m.name + ': ' + (n === null ? 'aún no llega' : n + ' de 6 tomas'),
+        pick: () => this.setState({ selected: d })
+      });
+    }
+    const past = m.taken.filter((n) => n !== null);
+    const full = past.filter((n) => n === 6).length;
+    const none = past.filter((n) => n === 0).length;
+    const part = past.length - full - none;
+
+    const dn = m.taken[s.selected - 1];
+    const detail = DOSES.map((d, i) => (dn === null
+      ? { time: d.time, mark: '·', color: '#8C93C4' }
+      : i < dn ? { time: d.time, mark: '✓', color: '#2BD96B' } : { time: d.time, mark: '✗', color: '#FF3B4E' }));
+
+    const on = (v) => (v ? { bg: '#FFD23F', fg: '#12103A', sel: 'true' } : { bg: '#1E1A5C', fg: '#FFFFFF', sel: 'false' });
+    const wk = on(s.view === 'week');
+    const mo = on(s.view === 'month');
+    return {
+      isWeek: s.view === 'week', isMonth: s.view === 'month',
+      weekBg: wk.bg, weekFg: wk.fg, weekSel: wk.sel,
+      monthBg: mo.bg, monthFg: mo.fg, monthSel: mo.sel,
+      showWeek: () => this.setState({ view: 'week' }),
+      showMonth: () => this.setState({ view: 'month' }),
+      prevMonth: () => this.setState({ month: 'nov', selected: 12 }),
+      nextMonth: () => this.setState({ month: 'dic', selected: 6 }),
+      week,
+      dows: ['L', 'M', 'M', 'J', 'V', 'S', 'D'],
+      cells,
+      monthTitle: m.title,
+      monthStats: full + ' días completos · ' + part + ' parciales · ' + none + ' sin tomar',
+      detailTitle: s.selected + ' de ' + m.name,
+      detailCount: dn === null ? 'PRÓXIMO' : dn + ' / 6',
+      detailColor: dn === null ? '#8C93C4' : dn === 6 ? '#2BD96B' : dn === 0 ? '#FF3B4E' : '#FFD23F',
+      detail
+    };
+  }
+}
+</script>
+</body>
+</html>

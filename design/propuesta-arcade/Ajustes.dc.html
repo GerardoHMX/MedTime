@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Ajustes</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Nunito:wght@700;800;900&display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#0B0930}
+a{color:#FFD23F;text-decoration:none}
+.press:active{transform:translateY(5px);box-shadow:0 0 0 #000 !important}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; padding: 16px 18px 18px; display: flex; flex-direction: column; gap: 12px; background-color: #12103A; background-image: linear-gradient(rgba(255,255,255,.04) 2px, transparent 2px), linear-gradient(90deg, rgba(255,255,255,.04) 2px, transparent 2px); background-size: 24px 24px; font-family: 'Nunito', system-ui, sans-serif; color: #FFFFFF; overflow: hidden">
+
+  <a href="Main.dc.html" style="align-self: flex-start; display: flex; align-items: center; gap: 8px; min-height: 44px; font-size: 17px; font-weight: 800">
+    <svg width="18" height="18" viewBox="0 0 9 9" aria-hidden="true" shape-rendering="crispEdges"><path d="M4 1h1v1H4v1H3v1h6v1H3v1h1v1h1v1H4V7H3V6H2V5H1V4h1V3h1V2h1z" fill="#FFD23F"/></svg>
+    Inicio
+  </a>
+  <h1 style="margin: 0; font-family: 'Press Start 2P', monospace; font-size: 20px; color: #FFD23F">AJUSTES</h1>
+
+  <div style="flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; padding: 0 6px 8px 0; margin-right: -6px">
+    <sc-for list="{{groups}}" as="g" hint-placeholder-count="3">
+      <span style="margin-top: 6px; font-family: 'Press Start 2P', monospace; font-size: 11px; color: #9FB4FF">{{g.title}}</span>
+      <sc-for list="{{g.items}}" as="it" hint-placeholder-count="2">
+        <button type="button" role="switch" aria-checked="{{it.checked}}" onClick="{{it.toggle}}" class="press" style="flex: none; display: flex; align-items: center; gap: 12px; padding: 12px; background: #1E1A5C; color: #FFFFFF; border: 3px solid #000; box-shadow: 0 4px 0 #000; text-align: left; cursor: pointer; font-family: 'Nunito', sans-serif">
+          <span style="flex: 1; display: flex; flex-direction: column; gap: 2px">
+            <span style="font-size: 18px; font-weight: 900">{{it.label}}</span>
+            <span style="font-size: 14px; font-weight: 700; color: #C9D2FF">{{it.hint}}</span>
+          </span>
+          <span style="flex: none; width: 74px; height: 34px; display: flex; border: 3px solid #000; background: #0B0930">
+            <span style="flex: 1; display: flex; align-items: center; justify-content: center; background: {{it.offBg}}; color: {{it.offFg}}; font-family: 'Press Start 2P', monospace; font-size: 9px">NO</span>
+            <span style="flex: 1; display: flex; align-items: center; justify-content: center; background: {{it.onBg}}; color: {{it.onFg}}; font-family: 'Press Start 2P', monospace; font-size: 9px">SÍ</span>
+          </span>
+        </button>
+      </sc-for>
+    </sc-for>
+
+    <span style="margin-top: 6px; font-family: 'Press Start 2P', monospace; font-size: 11px; color: #9FB4FF">TUS DATOS</span>
+    <button type="button" class="press" style="flex: none; height: 56px; background: #FFD23F; color: #12103A; border: 3px solid #000; box-shadow: 0 4px 0 #000; font-family: 'Nunito', sans-serif; font-size: 18px; font-weight: 900; cursor: pointer">Guardar un respaldo</button>
+    <button type="button" class="press" style="flex: none; height: 56px; background: #1E1A5C; color: #FFFFFF; border: 3px solid #000; box-shadow: 0 4px 0 #000; font-family: 'Nunito', sans-serif; font-size: 18px; font-weight: 900; cursor: pointer">Recuperar un respaldo</button>
+    <span style="flex: none; font-size: 14px; font-weight: 700; color: #C9D2FF">Tus datos se guardan solo en este teléfono. Esta app no sustituye a tu médico.</span>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { big: false, contrast: false, voice: true, slow: false, weekly: true };
+  }
+  renderVals() {
+    const s = this.state;
+    const item = (key, label, hint) => ({
+      label,
+      hint,
+      checked: s[key] ? 'true' : 'false',
+      onBg: s[key] ? '#2BD96B' : '#0B0930',
+      onFg: s[key] ? '#06240F' : '#6E76B0',
+      offBg: s[key] ? '#0B0930' : '#FF3B4E',
+      offFg: s[key] ? '#6E76B0' : '#2A0008',
+      toggle: () => this.setState({ [key]: !s[key] })
+    });
+    return {
+      groups: [
+        { title: 'VER MEJOR', items: [item('big', 'Letra grande', 'Agranda todos los textos'), item('contrast', 'Alto contraste', 'Negro, blanco y amarillo')] },
+        { title: 'VOZ', items: [item('voice', 'Leer en voz alta', 'La alarma dice qué tomar'), item('slow', 'Voz más lenta', 'Para entender mejor')] },
+        { title: 'AVISOS', items: [item('weekly', 'Resumen semanal', 'Cada lunes a las 8:00')] }
+      ]
+    };
+  }
+}
+</script>
+</body>
+</html>

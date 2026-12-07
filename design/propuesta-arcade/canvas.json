@@ -1,0 +1,82 @@
+{
+  "v": 3,
+  "attachments": {},
+  "boards": {
+    "Agregar.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "title": "4 · Agregar medicina",
+      "w": 390,
+      "x": 1410,
+      "y": 0
+    },
+    "Ajustes.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "title": "5 · Ajustes (pantalla aparte)",
+      "w": 390,
+      "x": 1880,
+      "y": 0
+    },
+    "Alarma.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "title": "2 · Alarma",
+      "w": 390,
+      "x": 470,
+      "y": 0
+    },
+    "Main.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "title": "1 · Inicio (solo lo necesario)",
+      "w": 390,
+      "x": 0,
+      "y": 0
+    },
+    "Medicinas.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "title": "3 · Mis medicinas (pantalla aparte)",
+      "w": 390,
+      "x": 940,
+      "y": 0
+    },
+    "Calendario.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "title": "6 · Mi calendario (semana y mes)",
+      "w": 390,
+      "x": 2350,
+      "y": 0
+    }
+  },
+  "createdOnFiles": {
+    "at": "2026-12-06T16:11:45Z",
+    "v": 1
+  },
+  "designSystems": [],
+  "launch": {
+    "view": "canvas"
+  },
+  "notes": {
+    "titulo": {
+      "kind": "title1",
+      "maxW": 2740,
+      "text": "Propuesta arcade: una pantalla, un botón",
+      "w": 240,
+      "x": 0,
+      "y": -300
+    }
+  },
+  "order": [
+    "Main.dc.html",
+    "Alarma.dc.html",
+    "Medicinas.dc.html",
+    "Agregar.dc.html",
+    "Ajustes.dc.html",
+    "Calendario.dc.html"
+  ],
+  "pages": [],
+  "title": "Mis medicinas · propuesta arcade"
+}

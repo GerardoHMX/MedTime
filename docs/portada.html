@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>MedTime · portada</title>
+<link href="https://fonts.googleapis.com/css2?family=Silkscreen:wght@700&family=Nunito:wght@800;900&display=swap" rel="stylesheet">
+<style>
+  /* Portada del README (1600×900). Se genera con Chrome sin ventana; ver README. */
+  html,body{margin:0}
+  body{width:1600px;height:900px;overflow:hidden;background-color:#12103A;background-image:linear-gradient(rgba(255,255,255,.045) 2px,transparent 2px),linear-gradient(90deg,rgba(255,255,255,.045) 2px,transparent 2px);background-size:24px 24px;font-family:'Nunito',sans-serif;color:#fff;display:flex;align-items:center;gap:56px;padding:0 70px;box-sizing:border-box}
+  .left{flex:0 0 520px;display:flex;flex-direction:column;gap:26px}
+  h1{margin:0;font-family:'Silkscreen',monospace;font-size:104px;line-height:1;color:#FFD23F;text-shadow:6px 6px 0 #000}
+  .tag{font-size:31px;font-weight:900;line-height:1.25}
+  .pill{display:flex;width:170px;height:74px;border:6px solid #000;border-radius:37px;overflow:hidden;transform:rotate(-20deg);box-shadow:8px 8px 0 rgba(0,0,0,.5)}
+  .pill i{flex:1}.pill i:first-child{background:#FF3B4E}.pill i:last-child{background:#F4F4F8}
+  .chips{display:flex;flex-wrap:wrap;gap:12px}
+  .chip{padding:10px 14px;background:#1E1A5C;border:4px solid #000;box-shadow:5px 5px 0 #000;font-size:21px;font-weight:900}
+  .chip b{color:#FFD23F}
+  .phones{flex:1;display:flex;gap:26px;align-items:flex-start;justify-content:center}
+  .phone{width:220px;height:476px;border:7px solid #000;background:#000;box-shadow:10px 10px 0 #000;overflow:hidden;position:relative}
+  .phone:nth-child(2){margin-top:60px}.phone:nth-child(4){margin-top:60px}
+  .phone img{width:100%;display:block}
+  .label{position:absolute;left:0;right:0;bottom:0;padding:8px 0;text-align:center;background:#FFD23F;color:#12103A;font-family:'Silkscreen',monospace;font-size:17px;border-top:5px solid #000}
+</style>
+</head>
+<body>
+  <div class="left">
+    <div class="pill"><i></i><i></i></div>
+    <h1>MED<br>TIME</h1>
+    <div class="tag">Te recuerda tomar tus medicinas a tiempo. Fácil de usar a cualquier edad.</div>
+    <div class="chips">
+      <span class="chip"><b>¡TOMAR!</b> con un toque</span>
+      <span class="chip">Alarmas con voz</span>
+      <span class="chip">Calendario de cumplimiento</span>
+      <span class="chip">Citas y estudios</span>
+      <span class="chip">iPhone · Android · Web</span>
+    </div>
+  </div>
+  <div class="phones">
+    <div class="phone"><img src="capturas/inicio.png" alt=""><div class="label">INICIO</div></div>
+    <div class="phone"><img src="capturas/alarma.png" alt=""><div class="label">ALARMA</div></div>
+    <div class="phone"><img src="capturas/calendario.png" alt=""><div class="label">CALENDARIO</div></div>
+  </div>
+</body>
+</html>

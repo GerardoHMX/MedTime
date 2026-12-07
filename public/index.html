@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="%LANG_ISO_CODE%">
+  <head>
+    <meta charset="utf-8" />
+    <meta httpEquiv="X-UA-Compatible" content="IE=edge" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no, viewport-fit=cover" />
+    <title>%WEB_TITLE%</title>
+    <meta name="description" content="Te recuerda tomar tus medicamentos a tiempo. Fácil de usar a cualquier edad." />
+    <meta name="theme-color" content="#12103a" />
+    <link rel="manifest" href="/manifest.json" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-title" content="Mis medicinas" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <!-- Vista previa al compartir el enlace -->
+    <meta property="og:title" content="Mis medicinas" />
+    <meta property="og:description" content="Te recuerda tomar tus medicamentos a tiempo." />
+    <meta property="og:image" content="/logo512.png" />
+    <!-- The `react-native-web` recommended style reset: https://necolas.github.io/react-native-web/docs/setup/#root-element -->
+    <style id="expo-reset">
+      html,
+      body {
+        height: 100%;
+      }
+      body {
+        overflow: hidden;
+        margin: 0;
+        background: #12103a;
+        color: #ffd23f;
+      }
+      #root {
+        display: flex;
+        height: 100%;
+        flex: 1;
+      }
+    </style>
+    <!-- Pantalla de carga mientras llega el código de la app (React la reemplaza al iniciar). -->
+    <style>
+      .boot {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 28px;
+        font: 900 16px/1.4 system-ui, sans-serif;
+        letter-spacing: 3px;
+        text-transform: uppercase;
+      }
+      .boot .pill {
+        width: 120px;
+        height: 48px;
+        border-radius: 24px;
+        overflow: hidden;
+        box-sizing: border-box;
+        display: flex;
+        transform: rotate(-35deg);
+        border: 4px solid #000;
+        animation: bob 1.4s ease-in-out infinite;
+      }
+      .boot .pill i {
+        flex: 1;
+      }
+      .boot .pill i:first-child {
+        background: #ff3b4e;
+      }
+      .boot .pill i:last-child {
+        background: #f4f4f8;
+      }
+      .boot .dots {
+        display: flex;
+        gap: 8px;
+      }
+      .boot .dots b {
+        width: 12px;
+        height: 12px;
+        border-radius: 0;
+        background: currentColor;
+        opacity: 0.35;
+        animation: dot 1.2s ease-in-out infinite;
+      }
+      .boot .dots b:nth-child(2) {
+        animation-delay: 0.15s;
+      }
+      .boot .dots b:nth-child(3) {
+        animation-delay: 0.3s;
+      }
+      @keyframes bob {
+        0%, 100% { transform: rotate(-35deg) translateY(0); }
+        50% { transform: rotate(-25deg) translateY(-14px); }
+      }
+      @keyframes dot {
+        0%, 100% { opacity: 0.35; transform: scale(1); }
+        40% { opacity: 1; transform: scale(1.35); }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .boot .pill, .boot .dots b { animation: none; }
+      }
+    </style>
+    <script>
+      // Guarda el aviso de instalación del navegador para el botón "Instalar app".
+      window.addEventListener('beforeinstallprompt', function (e) {
+        e.preventDefault();
+        window.__installPrompt = e;
+        window.dispatchEvent(new Event('installpromptready'));
+      });
+      if ('serviceWorker' in navigator) {
+        window.addEventListener('load', function () {
+          navigator.serviceWorker.register('/sw.js').catch(function () {});
+        });
+      }
+    </script>
+  </head>
+
+  <body>
+    <noscript><p style="position:fixed;top:16px;left:0;right:0;margin:0;text-align:center;color:inherit;font:500 14px ui-monospace,Menlo,monospace">Activa JavaScript para usar Mis medicinas.</p></noscript>
+    <div id="root">
+      <div class="boot" role="status" aria-label="Cargando Mis medicinas">
+        <div class="pill"><i></i><i></i></div>
+        <div>Mis medicinas</div>
+        <div class="dots"><b></b><b></b><b></b></div>
+      </div>
+    </div>
+  </body>
+</html>
