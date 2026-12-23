@@ -1,6 +1,6 @@
-import { type Href, router } from 'expo-router';
-import { useEffect, useMemo, useRef, useState } from 'react';
-import { Animated, Easing, Linking, Pressable, View } from 'react-native';
+import { type Href, router, useFocusEffect } from 'expo-router';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { Animated, Easing, Linking, Platform, Pressable, View } from 'react-native';
 
 import { NATIVE_DRIVER, useReducedMotion } from '@/components/motion';
 import { instructionPixel, PixelIcon, type PixelIconName } from '@/components/Pixel';
@@ -40,6 +40,18 @@ export default function Home() {
   const focus = overdue ?? today.find((x) => x.status === 'pending' || x.status === 'snoozed');
   const focusAt = focus ? (data.snoozed[focus.dose.key] ?? focus.dose.time) : '';
   const allDone = today.length > 0 && !today.some((x) => !['taken', 'skipped'].includes(x.status));
+
+  // Solo en la web: el widget de Lienzo Web aparece en Inicio y nunca con una toma pendiente.
+  const canPromote = !overdue;
+  useFocusEffect(
+    useCallback(() => {
+      if (Platform.OS !== 'web' || !canPromote) return;
+      document.body.dataset.inicio = '';
+      return () => {
+        delete document.body.dataset.inicio;
+      };
+    }, [canPromote]),
+  );
 
   const take = (key: string) => {
     actions.markTaken(key);
@@ -175,6 +187,12 @@ export default function Home() {
           <MenuButton label="Ajustes" icon="gear" bg={c.red} fg={c.onRed} to="/ajustes" />
         </View>
       </View>
+
+      {Platform.OS === 'web' && !overdue ? (
+        <View nativeID="opinar">
+          <Btn label="Opinar sobre la app" size={16} height={48} onPress={() => document.dispatchEvent(new Event('lienzo-opinar'))} />
+        </View>
+      ) : null}
 
       {msg ? <Pop key={msg.id} text={msg.text} /> : null}
     </Screen>
