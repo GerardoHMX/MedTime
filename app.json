@@ -10,6 +10,7 @@
       "supportsTablet": true
     },
     "android": {
+      "package": "com.gerardohmx.medtime",
       "adaptiveIcon": {
         "backgroundColor": "#12103A",
         "foregroundImage": "./assets/android-icon-foreground.png",
