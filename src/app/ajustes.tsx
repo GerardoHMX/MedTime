@@ -1,5 +1,5 @@
 import { type ReactNode, useState } from 'react';
-import { View } from 'react-native';
+import { Platform, View } from 'react-native';
 
 import { InstallCard, ShareAppButton } from '@/components/InstallCard';
 import { PixelIcon } from '@/components/Pixel';
@@ -59,7 +59,12 @@ export default function SettingsScreen() {
               }}
             />
             <T size={16} color={c.soft}>
-              Las alarmas suenan sin internet y con la app cerrada. Desde la notificación puedes tocar «Ya la tomé» o «En 10 minutos».
+              {Platform.OS === 'android'
+                ? 'Si se oye bajito, sube el volumen de «Alarma» en los ajustes de sonido. Es distinto al de llamadas y notificaciones.'
+                : 'Si no se oye, quita el modo silencio y sube el volumen del timbre. En silencio el iPhone solo vibra y muestra el aviso.'}
+            </T>
+            <T size={16} color={c.soft}>
+              Puedes cerrar la app: las alarmas suenan igual, sin internet y con el teléfono bloqueado. Además queda un aviso en la pantalla, que se repite a los 10 y 20 minutos.
             </T>
           </>
         ) : (

@@ -137,6 +137,14 @@ export default function Home() {
         />
       ) : null}
 
+      {ALARMS_SUPPORTED ? (
+        permission === 'granted' && exact && data.meds.some((m) => m.mode !== 'asNeeded') ? (
+          <Notice icon="bell" color={c.okText} title="Alarmas activas" text="Puedes cerrar la app: te avisará igual." />
+        ) : null
+      ) : (
+        <Notice icon="info" color={c.warnText} title="Aquí no suenan las alarmas" text="En el navegador solo puedes registrar tus tomas. Para recibir avisos usa la app del teléfono." />
+      )}
+
       {/* Frasco del día */}
       <Jar items={today.map((x) => ({ key: x.dose.key, color: x.dose.med.color, status: x.status }))} taken={taken} />
 
@@ -147,7 +155,7 @@ export default function Home() {
             ¡EMPIEZA AQUÍ!
           </P>
           <T size={19} style={{ textAlign: 'center' }}>
-            Agrega tu primera medicina y te avisaremos a la hora exacta.
+            {ALARMS_SUPPORTED ? 'Agrega tu primera medicina y te avisaremos a la hora exacta.' : 'Agrega tu primera medicina para llevar el control de tus tomas.'}
           </T>
           <Btn variant="green" icon="plus" label="Agregar medicina" onPress={() => router.push('/medicamento/nuevo')} style={{ alignSelf: 'stretch' }} />
         </Panel>
@@ -257,6 +265,24 @@ export default function Home() {
 
       {msg ? <Pop key={msg.id} text={msg.text} /> : null}
     </Screen>
+  );
+}
+
+/** Estado de las alarmas, siempre a la vista: es lo que más preocupa al cerrar la app. */
+function Notice({ icon, color, title, text }: { icon: PixelIconName; color: string; title: string; text: string }) {
+  const { c } = useTheme();
+  return (
+    <View accessible style={{ flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 10, paddingHorizontal: 14, backgroundColor: c.panel, borderWidth: 3, borderColor: c.edge }}>
+      <PixelIcon name={icon} color={color} size={24} />
+      <View style={{ flex: 1 }}>
+        <T weight="black" size={18} color={color}>
+          {title}
+        </T>
+        <T size={16} color={c.soft}>
+          {text}
+        </T>
+      </View>
+    </View>
   );
 }
 

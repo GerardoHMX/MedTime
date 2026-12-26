@@ -15,7 +15,7 @@
 Que cualquier persona, sin importar su edad o su experiencia con el celular, tome sus medicinas **a la hora correcta, en la cantidad correcta y de la forma indicada** (con alimentos, en ayunas…). Para lograrlo:
 
 - **Solo lo necesario en pantalla.** Al abrir la app ves qué toca y un botón enorme para registrarlo. Todo lo demás está en pantallas aparte.
-- **Avisos que no se pasan por alto.** Las alarmas suenan aunque la app esté cerrada y no haya internet, **se repiten a los 10 y 20 minutos** si no registras la toma, y pueden **leerse en voz alta**.
+- **Avisos que no se pasan por alto.** Las alarmas suenan aunque la app esté cerrada y no haya internet, **se repiten a los 10 y 20 minutos** si no registras la toma, usan el **volumen de «Alarma»** en Android y pueden **leerse en voz alta**.
 - **Motivación, como en un juego.** Puntos por cada toma, racha de días seguidos y un frasco que se llena durante el día.
 - **Accesible.** Letra grande, modo de alto contraste, botones grandes y compatibilidad con lectores de pantalla.
 - **Gratis y privada.** Tus datos se guardan solo en tu dispositivo; no hay cuentas ni servidores.

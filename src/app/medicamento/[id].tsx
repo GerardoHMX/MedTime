@@ -11,6 +11,7 @@ import { FONT, MED_COLORS, useTheme } from '@/components/theme';
 import { Back, Btn, Choice, MedIcon, P, Panel, Screen, T, Tag } from '@/components/ui';
 import { addDays, capitalize, dateKey, parseDateKey, shortDate, WEEKDAY_NAMES, WEEKDAY_SHORT } from '@/lib/dates';
 import { deletePhoto, pickPhoto } from '@/lib/files';
+import { ALARMS_SUPPORTED } from '@/lib/notifications';
 import { normalizePerDose, ruleFor } from '@/lib/quantity';
 import { amountLine, INTERVAL_OPTIONS, SUGGESTED_TIMES, timesInOrder, unitWord } from '@/lib/schedule';
 import type { FrequencyMode, MedForm, Medication } from '@/lib/types';
@@ -112,7 +113,7 @@ export default function MedicineWizard() {
     };
     if (existing?.photoUri && existing.photoUri !== med.photoUri) deletePhoto(existing.photoUri);
     actions.saveMed(med);
-    showSnack(`${med.name} guardada. ¡Te avisaremos a tiempo!`);
+    showSnack(ALARMS_SUPPORTED && med.mode !== 'asNeeded' ? `${med.name} guardada. ¡Te avisaremos a tiempo!` : `${med.name} guardada`);
     if (router.canGoBack()) router.back();
     else router.replace('/medicinas');
   };

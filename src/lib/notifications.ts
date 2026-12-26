@@ -1,5 +1,6 @@
+import Constants, { ExecutionEnvironment } from 'expo-constants';
 import * as Notifications from 'expo-notifications';
-import { AndroidImportance } from 'expo-notifications';
+import { AndroidAudioContentType, AndroidAudioUsage, AndroidImportance, AndroidNotificationVisibility } from 'expo-notifications';
 import { Platform } from 'react-native';
 
 import { MAX_SCHEDULED, type PlannedGroup, planNotifications } from './plan';
@@ -9,7 +10,14 @@ import type { AppData } from './types';
 /** Funciona en iPhone y Android. En web no hay alarmas programadas. */
 export const ALARMS_SUPPORTED = true;
 
-const CHANNEL_ID = 'tomas';
+/** Tomas: usa el volumen de «Alarma» del teléfono, no el de notificaciones. */
+const ALARM_CHANNEL_ID = 'alarma-tomas';
+/** Citas, reposición y otros avisos: sonido normal. */
+const NOTICE_CHANNEL_ID = 'avisos';
+/** Canal anterior. Android no deja cambiar el sonido de un canal ya creado. */
+const OLD_CHANNEL_ID = 'tomas';
+/** Tono de 25 segundos. Expo Go no lo incluye, así que ahí suena el del teléfono. */
+const ALARM_SOUND = Constants.executionEnvironment === ExecutionEnvironment.StoreClient ? 'default' : 'alarma_medtime.wav';
 const CATEGORY_ID = 'toma';
 const GROUP_CATEGORY_ID = 'tomas-juntas';
 /** Android no tiene el límite de 64 de iOS, así que cubre más días. */
@@ -41,13 +49,24 @@ export async function setupNotifications() {
   });
 
   if (Platform.OS === 'android') {
-    await Notifications.setNotificationChannelAsync(CHANNEL_ID, {
-      name: 'Tomas de medicamentos',
-      description: 'Alarmas para tomar tus medicamentos a tiempo',
+    await Notifications.setNotificationChannelAsync(ALARM_CHANNEL_ID, {
+      name: 'Alarmas de medicinas',
+      description: 'Suenan con el volumen de «Alarma» del teléfono',
       importance: AndroidImportance.MAX,
-      vibrationPattern: [0, 500, 300, 500, 300, 500],
+      sound: ALARM_SOUND,
+      audioAttributes: { usage: AndroidAudioUsage.ALARM, contentType: AndroidAudioContentType.SONIFICATION },
+      enableVibrate: true,
+      vibrationPattern: [0, 800, 400, 800, 400, 800, 400, 800, 400, 800],
+      lockscreenVisibility: AndroidNotificationVisibility.PUBLIC,
+      bypassDnd: true,
+    });
+    await Notifications.setNotificationChannelAsync(NOTICE_CHANNEL_ID, {
+      name: 'Citas y avisos',
+      description: 'Citas, medicinas por reponer y renovación de alarmas',
+      importance: AndroidImportance.HIGH,
       sound: 'default',
     });
+    await Notifications.deleteNotificationChannelAsync(OLD_CHANNEL_ID).catch(() => {});
   }
 
   await Notifications.setNotificationCategoryAsync(CATEGORY_ID, [
@@ -93,8 +112,17 @@ export function rescheduleAll(data: AppData) {
   return running;
 }
 
+/** Quita de la pantalla del teléfono los avisos de tomas que ya se registraron. */
+async function clearAnswered(data: AppData) {
+  for (const n of await Notifications.getPresentedNotificationsAsync()) {
+    const keys = (n.request.content.data as unknown as DoseNotificationData | null)?.doseKeys;
+    if (keys?.length && keys.every((k) => data.log[k])) await Notifications.dismissNotificationAsync(n.request.identifier);
+  }
+}
+
 async function doReschedule(data: AppData) {
   await setupNotifications();
+  await clearAnswered(data).catch(() => {});
   if ((await getPermission()) !== 'granted') return;
   await Notifications.cancelAllScheduledNotificationsAsync();
 
@@ -106,7 +134,7 @@ async function doReschedule(data: AppData) {
     const payload: DoseNotificationData = { kind: 'appointment', appointmentId: r.appointment.id };
     await Notifications.scheduleNotificationAsync({
       content: { title: `Cita: ${r.title}`, body: r.body, data: { ...payload }, sound: 'default' },
-      trigger: { type: Notifications.SchedulableTriggerInputTypes.DATE, date: r.at, channelId: CHANNEL_ID },
+      trigger: { type: Notifications.SchedulableTriggerInputTypes.DATE, date: r.at, channelId: NOTICE_CHANNEL_ID },
     });
   }
 
@@ -120,7 +148,7 @@ async function doReschedule(data: AppData) {
         data: { ...payload },
         sound: 'default',
       },
-      trigger: { type: Notifications.SchedulableTriggerInputTypes.DATE, date: at, channelId: CHANNEL_ID },
+      trigger: { type: Notifications.SchedulableTriggerInputTypes.DATE, date: at, channelId: NOTICE_CHANNEL_ID },
     });
   }
 
@@ -133,7 +161,7 @@ async function doReschedule(data: AppData) {
         data: { ...payload },
         sound: 'default',
       },
-      trigger: { type: Notifications.SchedulableTriggerInputTypes.DATE, date, channelId: CHANNEL_ID },
+      trigger: { type: Notifications.SchedulableTriggerInputTypes.DATE, date, channelId: NOTICE_CHANNEL_ID },
     });
   }
 }
@@ -148,12 +176,13 @@ async function scheduleGroup({ at, doses }: PlannedGroup, repeat: boolean) {
       body: doses.map((d) => doseDescription(d.med)).join('\n'),
       data: { ...payload },
       categoryIdentifier: many ? GROUP_CATEGORY_ID : CATEGORY_ID,
-      sound: 'default',
+      sound: ALARM_SOUND,
+      interruptionLevel: 'timeSensitive',
     },
     trigger: {
       type: Notifications.SchedulableTriggerInputTypes.DATE,
       date: at,
-      channelId: CHANNEL_ID,
+      channelId: ALARM_CHANNEL_ID,
       delivery: 'alarmClock',
     },
   });
@@ -168,12 +197,13 @@ export async function scheduleTest(seconds = 5) {
       title: 'Prueba de alarma',
       body: 'Así sonarán tus recordatorios.',
       data: { ...payload },
-      sound: 'default',
+      sound: ALARM_SOUND,
+      interruptionLevel: 'timeSensitive',
     },
     trigger: {
       type: Notifications.SchedulableTriggerInputTypes.TIME_INTERVAL,
       seconds,
-      channelId: CHANNEL_ID,
+      channelId: ALARM_CHANNEL_ID,
     },
   });
 }
