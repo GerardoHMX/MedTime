@@ -1,9 +1,10 @@
+import { router } from 'expo-router';
 import { useMemo, useState } from 'react';
 import { Pressable, View } from 'react-native';
 
 import { PixelIcon } from '@/components/Pixel';
 import { type Palette, useTheme } from '@/components/theme';
-import { Capsule, Header, P, Panel, Screen, T } from '@/components/ui';
+import { Btn, Capsule, Header, P, Panel, Screen, T } from '@/components/ui';
 import { useNow } from '@/components/useNow';
 import { addDays, dateKey, startOfDay } from '@/lib/dates';
 import { dayProgress, type DayProgress, type DayState } from '@/lib/stats';
@@ -58,6 +59,7 @@ export default function CalendarScreen() {
   return (
     <Screen justify="flex-start" gap={14}>
       <Header title="MI CALENDARIO" />
+      <Btn icon="share" label="Informe para el médico" onPress={() => router.push('/informe')} />
 
       <View accessibilityRole="tablist" style={{ flexDirection: 'row', borderWidth: 4, borderColor: c.edge, boxShadow: '4px 4px 0px #000000' }}>
         {(['week', 'month'] as const).map((v, i) => (

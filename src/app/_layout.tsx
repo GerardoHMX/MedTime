@@ -89,6 +89,7 @@ export default function RootLayout() {
         <Stack.Screen name="medicinas" />
         <Stack.Screen name="medicamento/[id]" />
         <Stack.Screen name="calendario" />
+        <Stack.Screen name="informe" />
         <Stack.Screen name="citas" />
         <Stack.Screen name="cita/[id]" />
         <Stack.Screen name="ajustes" />

@@ -60,6 +60,7 @@ En **Inicio** tocas **¡TOMAR!**: la cápsula cae al frasco y ganas +100 puntos.
 En la vista de mes, al tocar un día ves qué tomas se cumplieron y a qué hora las registraste.
 
 ### Además
+- **Informe para el médico:** en el calendario, un PDF de 7 días, 30 días o 3 meses con tus medicinas, el cumplimiento y las tomas que faltaron. También puedes enviar el resumen de hoy a un familiar por WhatsApp. Nada se envía solo.
 - **Citas y estudios:** consultas, análisis, resonancias…, con preparación («ayuno de 8 horas») y avisos 1 día o 2 horas antes.
 - **Reserva:** la app descuenta cada toma y avisa cuando hay que **reponer** (al quedar 5, 2 y 1 días).
 - **Respaldo:** guarda todo (incluidas las fotos) en un archivo para recuperarlo en otro teléfono.

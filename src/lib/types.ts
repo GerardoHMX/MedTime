@@ -124,6 +124,8 @@ export interface Settings {
   autoVoice: boolean;
   /** Velocidad de la voz: 1 normal, 0.8 lenta. */
   voiceRate: number;
+  /** Quién toma las medicinas, para el informe. */
+  patientName?: string;
 }
 
 export interface AppData {
