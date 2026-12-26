@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="robots" content="noindex" />
+    <title>Lienzo Web</title>
+    <!-- Promoción y opiniones, aisladas de la app. index.html abre esta página en un marco
+         con sandbox y sin allow-same-origin: el código externo no puede leer las medicinas. -->
+    <style>
+      :root { --lienzo-arriba: 84px; --lienzo-abajo: 24px; }
+      html, body { margin: 0; background: transparent; }
+    </style>
+  </head>
+  <body>
+    <script>
+      (function () {
+        // Fuera del marco aislado no se carga nada: aquí sí habría acceso a los datos.
+        if (self.origin !== 'null' || parent === self) return;
+        var params = new URLSearchParams(location.search);
+        var s = document.createElement('script');
+        s.src = 'https://tuwebapp.es/widget/v1.js';
+        s.dataset.site = 'MedTime';
+        s.dataset.theme = 'black';
+        s.dataset.position = 'top-right';
+        s.dataset.when = 'body[data-inicio]';
+        s.dataset.feedback = 'manual';
+        if (params.get('promo') === 'off') s.dataset.promo = 'off';
+        document.body.appendChild(s);
+
+        addEventListener('message', function (e) {
+          if (e.source !== parent || !e.data) return;
+          if (e.data.type === 'inicio') document.body.toggleAttribute('data-inicio', e.data.value === true);
+          if (e.data.type === 'opinar') document.dispatchEvent(new Event('lienzo-opinar'));
+        });
+
+        // Avisa a la app qué zona ocupa la tarjeta, para que el resto de la pantalla siga siendo tocable.
+        function cardRect() {
+          var hosts = document.querySelectorAll('lienzo-widget:not([data-away]), lienzo-opinar:not([data-away])');
+          for (var i = 0; i < hosts.length; i++) {
+            var card = hosts[i].shadowRoot && hosts[i].shadowRoot.querySelector('.card:not([hidden]):not(.out)');
+            var r = card && card.getBoundingClientRect();
+            if (r && r.width && r.height) return [r.top, r.right, r.bottom, r.left].map(Math.round);
+          }
+          return null;
+        }
+        var last = '';
+        setInterval(function () {
+          if (document.hidden) return;
+          var msg = { type: 'zona', rect: cardRect(), listo: document.documentElement.hasAttribute('data-lienzo-opinar') };
+          var text = JSON.stringify(msg);
+          if (text !== last) parent.postMessage(msg, '*');
+          last = text;
+        }, 200);
+      })();
+    </script>
+  </body>
+</html>

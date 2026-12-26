@@ -134,10 +134,55 @@
   <body>
     <!-- Promoción de Lienzo Web y opiniones. Inicio marca <body data-inicio> cuando no hay una toma pendiente. -->
     <style>
-      :root { --lienzo-arriba: 84px; }
+      #lienzo { position: fixed; inset: 0; width: 100%; height: 100%; border: 0; z-index: 1000; visibility: hidden; color-scheme: normal; }
       html:not([data-lienzo-opinar]) #opinar { display: none; }
     </style>
-    <script src="https://tuwebapp.es/widget/v1.js" data-theme="black" data-position="top-right" data-when="body[data-inicio]" data-feedback="manual" defer></script>
+    <script>
+      // El código externo va en un marco aislado (widget.html): no puede leer los datos de salud.
+      // Solo intercambia avisos: si Inicio está a la vista, abrir opiniones y qué zona ocupa la tarjeta.
+      window.addEventListener('load', function () {
+        var icon = document.querySelector('link[rel="icon"]');
+        var href = (icon && icon.getAttribute('href')) || '/favicon.ico';
+        var installed = matchMedia('(display-mode: standalone)').matches || navigator.standalone;
+        var frame = document.createElement('iframe');
+        frame.id = 'lienzo';
+        frame.title = 'Promoción y opiniones';
+        frame.setAttribute('sandbox', 'allow-scripts allow-popups allow-popups-to-escape-sandbox');
+        frame.src = href.slice(0, href.lastIndexOf('/') + 1) + 'widget.html' + (installed ? '?promo=off' : '');
+
+        function send(msg) {
+          if (frame.contentWindow) frame.contentWindow.postMessage(msg, '*');
+        }
+        function sendPlace() {
+          send({ type: 'inicio', value: document.body.hasAttribute('data-inicio') });
+        }
+        frame.addEventListener('load', sendPlace);
+        new MutationObserver(sendPlace).observe(document.body, { attributes: true, attributeFilter: ['data-inicio'] });
+        document.addEventListener('lienzo-opinar', function () {
+          frame.style.visibility = 'visible';
+          frame.focus();
+          send({ type: 'opinar' });
+        });
+        window.addEventListener('message', function (e) {
+          if (e.source !== frame.contentWindow || !e.data || e.data.type !== 'zona') return;
+          document.documentElement.toggleAttribute('data-lienzo-opinar', e.data.listo === true);
+          var r = e.data.rect;
+          if (Array.isArray(r) && r.length === 4 && r.every(Number.isFinite)) {
+            // Fuera del recorte, los toques llegan a la app.
+            var m = 30;
+            frame.style.clipPath =
+              'inset(' + (r[0] - m) + 'px ' + (innerWidth - r[1] - m) + 'px ' + (innerHeight - r[2] - m) + 'px ' + (r[3] - m) + 'px)';
+            frame.style.visibility = 'visible';
+          } else {
+            var hadFocus = document.activeElement === frame;
+            frame.style.visibility = 'hidden';
+            var opener = document.querySelector('#opinar [role="button"], #opinar button');
+            if (hadFocus && opener) opener.focus({ preventScroll: true });
+          }
+        });
+        document.body.appendChild(frame);
+      });
+    </script>
     <noscript><p style="position:fixed;top:16px;left:0;right:0;margin:0;text-align:center;color:inherit;font:500 14px ui-monospace,Menlo,monospace">Activa JavaScript para usar MedTime.</p></noscript>
     <div id="root">
       <div class="boot" role="status" aria-label="Cargando MedTime">
