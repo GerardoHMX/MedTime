@@ -27,3 +27,9 @@ export function groupByDaypart<T>(items: T[], timeOf: (item: T) => string) {
     (g) => g.items.length > 0,
   );
 }
+
+/** "16:30" → "4:30 de la tarde" */
+export function spokenTime(hhmm: string): string {
+  const [h, m] = hhmm.split(':');
+  return `${Number(h) % 12 || 12}:${m} de la ${daypartInfo(daypartOf(hhmm)).label.toLowerCase()}`;
+}

@@ -1,6 +1,6 @@
 import { describe, expect, it } from '@jest/globals';
 
-import { appointmentReminders, pastAppointments, relativeDay, upcomingAppointments } from '../appointments';
+import { APPOINTMENT_KINDS, appointmentReminders, appointmentTitle, pastAppointments, relativeDay, upcomingAppointments } from '../appointments';
 import { makeBackup, parseBackup } from '../backup';
 import { planNotifications } from '../plan';
 import type { AppData, Appointment, Medication } from '../types';
@@ -52,6 +52,10 @@ const data = (over: Partial<AppData> = {}): AppData => ({
 const now = new Date(2026, 11, 6, 12, 0); // domingo 6 dic, 12:00
 
 describe('citas', () => {
+  it('ofrece cuatro tipos y conserva el nombre de los anteriores', () => {
+    expect(APPOINTMENT_KINDS.map((k) => k.label)).toEqual(['Consulta', 'Revisión', 'Análisis de laboratorio', 'Otro']);
+    expect(appointmentTitle(appt({ kind: 'dental', title: '' }))).toBe('Dentista');
+  });
   it('separa próximas y pasadas, ordenadas', () => {
     const list = [appt({ id: 'b', date: '2026-12-20' }), appt({ id: 'a', date: '2026-12-08' }), appt({ id: 'p', date: '2026-12-01' })];
     expect(upcomingAppointments(list, now).map((a) => a.id)).toEqual(['a', 'b']);
@@ -77,7 +81,7 @@ describe('plan de notificaciones con citas', () => {
   it('programa los recordatorios de citas junto con las tomas', () => {
     const plan = planNotifications(data(), now, { maxDays: 2 });
     expect(plan.appointments).toHaveLength(2);
-    expect(plan.doses.length).toBeGreaterThan(0);
+    expect(plan.groups.length).toBeGreaterThan(0);
   });
 });
 

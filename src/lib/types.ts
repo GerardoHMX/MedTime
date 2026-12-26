@@ -16,6 +16,17 @@ export type MedForm =
   | 'Inhalador'
   | 'Crema';
 
+/** Lo que define a qué horas y qué días toca una medicina. */
+export type ScheduleFields = Pick<
+  Medication,
+  'mode' | 'everyHours' | 'firstTime' | 'times' | 'weekdays' | 'startDate' | 'durationDays'
+>;
+
+/** Horario anterior, vigente hasta el día `until` (YYYY-MM-DD, sin incluirlo). */
+export interface ScheduleRevision extends ScheduleFields {
+  until: string;
+}
+
 export interface Medication {
   id: string;
   name: string;
@@ -44,6 +55,10 @@ export interface Medication {
   doctor: string;
   /** Foto de la caja o la pastilla (archivo en el teléfono o imagen en web). */
   photoUri?: string;
+  /** Cuándo se agregó, YYYY-MM-DDTHH:MM. Las tomas anteriores no se piden ni cuentan. */
+  createdAt?: string;
+  /** Horarios anteriores, del más antiguo al más reciente. */
+  history?: ScheduleRevision[];
 }
 
 /** Tipos de cita o estudio. */
@@ -114,10 +129,14 @@ export interface Settings {
 export interface AppData {
   version: 1;
   meds: Medication[];
+  /** Medicinas eliminadas: solo para conservar su historial en el calendario. */
+  archived?: Medication[];
   appointments: Appointment[];
   /** clave de toma -> registro */
   log: Record<string, DoseLog>;
-  /** clave de toma -> hora HH:MM a la que se pospuso */
+  /** clave de toma -> cuándo se registró como tomada, YYYY-MM-DDTHH:MM */
+  takenAt?: Record<string, string>;
+  /** clave de toma -> cuándo vuelve a sonar, YYYY-MM-DDTHH:MM (antes solo HH:MM) */
   snoozed: Record<string, string>;
   /** Tomas "según necesidad": clave `${fecha}|${medId}` -> horas HH:MM */
   asNeeded: Record<string, string[]>;

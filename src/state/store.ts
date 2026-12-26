@@ -1,6 +1,7 @@
 import { useSyncExternalStore } from 'react';
 
-import { dateKey, fromMinutes, minutesOfDay } from '@/lib/dates';
+import { dateKey, fromMinutes, minutesOfDay, stamp } from '@/lib/dates';
+import { archiveMed, reviseSchedule } from '@/lib/history';
 import { normalizePerDose } from '@/lib/quantity';
 import { readValue, writeValue } from '@/lib/storage';
 import type { AppData, Appointment, Medication, Settings } from '@/lib/types';
@@ -10,6 +11,7 @@ const STORAGE_KEY = 'mis-medicinas/v1';
 export const emptyData = (): AppData => ({
   version: 1,
   meds: [],
+  archived: [],
   appointments: [],
   log: {},
   snoozed: {},
@@ -80,25 +82,42 @@ const adjustStock = (meds: Medication[], id: string, delta: number) =>
   meds.map((m) => (m.id === id ? { ...m, stock: Math.max(0, m.stock + delta) } : m));
 
 export const actions = {
-  saveMed(med: Medication) {
+  saveMed(med: Medication, now = new Date()) {
     const exists = data.meds.some((m) => m.id === med.id);
     commit({
       ...data,
-      meds: exists ? data.meds.map((m) => (m.id === med.id ? med : m)) : [...data.meds, med],
+      meds: exists ? data.meds.map((m) => (m.id === med.id ? reviseSchedule(m, med, data.log, now) : m)) : [...data.meds, { ...med, createdAt: med.createdAt ?? stamp(now) }],
     });
   },
 
-  deleteMed(id: string) {
-    commit({ ...data, meds: data.meds.filter((m) => m.id !== id) });
+  /** Quita la medicina y sus alarmas; el calendario conserva lo que ya pasó. */
+  deleteMed(id: string, now = new Date()) {
+    const med = data.meds.find((m) => m.id === id);
+    if (!med) return;
+    commit({
+      ...data,
+      meds: data.meds.filter((m) => m.id !== id),
+      archived: [...(data.archived ?? []), archiveMed(med, data.log, now)],
+    });
   },
 
-  markTaken(key: string) {
+  /** Deshace la eliminación. */
+  restoreMed(med: Medication) {
+    commit({
+      ...data,
+      meds: [...data.meds.filter((m) => m.id !== med.id), med],
+      archived: (data.archived ?? []).filter((m) => m.id !== med.id),
+    });
+  },
+
+  markTaken(key: string, now = new Date()) {
     const med = medOf(key);
     if (!med || data.log[key] === 'taken') return;
     const { [key]: _, ...snoozed } = data.snoozed;
     commit({
       ...data,
       log: { ...data.log, [key]: 'taken' },
+      takenAt: { ...data.takenAt, [key]: stamp(now) },
       snoozed,
       meds: adjustStock(data.meds, med.id, -med.perDose),
     });
@@ -114,17 +133,20 @@ export const actions = {
     const med = medOf(key);
     const wasTaken = data.log[key] === 'taken';
     const { [key]: _, ...log } = data.log;
+    const { [key]: _at, ...takenAt } = data.takenAt ?? {};
     commit({
       ...data,
       log,
+      takenAt,
       meds: wasTaken && med ? adjustStock(data.meds, med.id, med.perDose) : data.meds,
     });
   },
 
   snooze(key: string, minutes = 10, now = new Date()) {
-    const until = fromMinutes(minutesOfDay(now) + minutes);
-    commit({ ...data, snoozed: { ...data.snoozed, [key]: until } });
-    return until;
+    // Con fecha: posponer a las 23:55 pasa al día siguiente.
+    const at = new Date(now.getTime() + minutes * 60_000);
+    commit({ ...data, snoozed: { ...data.snoozed, [key]: stamp(at) } });
+    return fromMinutes(minutesOfDay(at));
   },
 
   logAsNeeded(medId: string, now = new Date()) {

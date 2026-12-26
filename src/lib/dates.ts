@@ -42,6 +42,15 @@ export const atTime = (dateKeyStr: string, hhmm: string) => {
   return d;
 };
 
+/** Fecha y hora local, "YYYY-MM-DDTHH:MM". */
+export const stamp = (d: Date) => `${dateKey(d)}T${fromMinutes(minutesOfDay(d))}`;
+
+/** "YYYY-MM-DDTHH:MM" -> Date local. */
+export const parseStamp = (s: string) => {
+  const [date, time] = s.split('T');
+  return atTime(date, time);
+};
+
 export const WEEKDAY_SHORT = ['D', 'L', 'M', 'M', 'J', 'V', 'S'];
 export const WEEKDAY_NAMES = [
   'domingo',
@@ -72,5 +81,16 @@ export const longDate = (d: Date) =>
   `${WEEKDAY_NAMES[d.getDay()]} ${d.getDate()} de ${MONTHS[d.getMonth()]}`;
 
 export const shortDate = (d: Date) => `${d.getDate()} de ${MONTHS[d.getMonth()]}`;
+
+/** "enero de 2027" */
+export const monthTitle = (d: Date) => `${MONTHS[d.getMonth()]} de ${d.getFullYear()}`;
+
+/** Días de un mes empezando en lunes; null son los huecos antes del día 1. */
+export function monthGrid(month: Date): (Date | null)[] {
+  const [y, m] = [month.getFullYear(), month.getMonth()];
+  const gaps = (new Date(y, m, 1).getDay() + 6) % 7;
+  const days = new Date(y, m + 1, 0).getDate();
+  return [...Array<null>(gaps).fill(null), ...Array.from({ length: days }, (_, i) => new Date(y, m, i + 1))];
+}
 
 export const capitalize = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);

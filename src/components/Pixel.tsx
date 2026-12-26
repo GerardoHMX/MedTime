@@ -38,7 +38,7 @@ export type PixelIconName = keyof typeof ICONS;
 
 export function PixelIcon({ name, color, size = 22 }: { name: PixelIconName; color: string; size?: number }) {
   return (
-    <Svg width={size} height={size} viewBox="0 0 9 9" accessible={false}>
+    <Svg width={size} height={size} viewBox="0 0 9 9">
       <Path d={ICONS[name]} fill={color} />
     </Svg>
   );
@@ -144,7 +144,7 @@ export const FORM_COLORS: Record<MedForm, string> = {
 export function FormIcon({ form, color, size = 40 }: { form: MedForm; color: string; size?: number }) {
   const layers = FORM_LAYERS[form] ?? FORM_LAYERS.Cápsula;
   return (
-    <Svg width={size} height={size} viewBox="0 0 16 16" accessible={false}>
+    <Svg width={size} height={size} viewBox="0 0 16 16">
       {layers.map(([d, fill], i) => (
         <Path key={i} d={d} fill={fill === 'M' ? color : fill} />
       ))}

@@ -7,9 +7,9 @@ export const ACTION_TAKEN = 'tomada';
 export const ACTION_SNOOZE = 'posponer';
 
 export interface DoseNotificationData {
-  doseKey?: string;
+  doseKeys?: string[];
   appointmentId?: string;
-  kind: 'dose' | 'reopen' | 'test' | 'appointment';
+  kind: 'dose' | 'reopen' | 'test' | 'appointment' | 'refill';
 }
 
 export type ResponseHandler = (action: 'taken' | 'snooze' | 'open', data: DoseNotificationData) => void;
@@ -20,6 +20,12 @@ export async function getPermission(): Promise<'granted' | 'denied' | 'undetermi
 }
 export async function requestPermission() {
   return false;
+}
+export async function canRingExactly() {
+  return true;
+}
+export async function requestExactAlarms() {
+  return true;
 }
 export async function rescheduleAll(_data: AppData) {}
 export async function scheduleTest() {}

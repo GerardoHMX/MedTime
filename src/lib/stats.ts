@@ -1,5 +1,5 @@
 import { addDays, dateKey, startOfDay } from './dates';
-import { doseStatus, dosesOn } from './schedule';
+import { doseStatus, dosesOn, withArchived } from './schedule';
 import type { AppData, Dose, DoseStatus } from './types';
 
 /** Estado de un día en el calendario. */
@@ -17,7 +17,7 @@ export interface DayProgress {
  * completo (todas tomadas), parcial, sin tomar, hoy (en curso), futuro o sin tomas.
  */
 export function dayProgress(data: AppData, day: Date, now: Date): DayProgress {
-  const doses = dosesOn(data.meds, day).map((dose) => ({ dose, status: doseStatus(dose, data, now) }));
+  const doses = dosesOn(withArchived(data), day).map((dose) => ({ dose, status: doseStatus(dose, data, now) }));
   const taken = doses.filter((d) => d.status === 'taken').length;
   const total = doses.length;
   const key = dateKey(day);

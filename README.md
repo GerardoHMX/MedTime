@@ -15,7 +15,7 @@
 Que cualquier persona, sin importar su edad o su experiencia con el celular, tome sus medicinas **a la hora correcta, en la cantidad correcta y de la forma indicada** (con alimentos, en ayunas…). Para lograrlo:
 
 - **Solo lo necesario en pantalla.** Al abrir la app ves qué toca y un botón enorme para registrarlo. Todo lo demás está en pantallas aparte.
-- **Avisos que no se pasan por alto.** Las alarmas suenan aunque la app esté cerrada y no haya internet, y pueden **leerse en voz alta**.
+- **Avisos que no se pasan por alto.** Las alarmas suenan aunque la app esté cerrada y no haya internet, **se repiten a los 10 y 20 minutos** si no registras la toma, y pueden **leerse en voz alta**.
 - **Motivación, como en un juego.** Puntos por cada toma, racha de días seguidos y un frasco que se llena durante el día.
 - **Accesible.** Letra grande, modo de alto contraste, botones grandes y compatibilidad con lectores de pantalla.
 - **Gratis y privada.** Tus datos se guardan solo en tu dispositivo; no hay cuentas ni servidores.
@@ -42,6 +42,12 @@ Las cantidades siguen la presentación:
 ### 2. Recibe la alarma
 A la hora exacta suena una notificación con los botones **«Ya la tomé»** y **«En 10 minutos»**. Al tocarla se abre la **alarma a pantalla completa**: hora, medicina, dosis, indicación, foto de la caja y lectura en voz alta.
 
+Si varias medicinas tocan a la misma hora, llega un solo aviso y la alarma te las muestra una por una.
+
+> **Android 14 o posterior:** toca **«Permitir alarmas a la hora exacta»** en Inicio; sin ese permiso pueden llegar tarde.
+>
+> **Abre la app de vez en cuando:** el teléfono guarda un número limitado de alarmas. MedTime te avisa antes de que se terminen.
+
 ### 3. Registra la toma
 En **Inicio** tocas **¡TOMAR!**: la cápsula cae al frasco y ganas +100 puntos. Si se te pasó, la toma aparece en rojo como **«¡TE FALTA!»**.
 
@@ -51,11 +57,11 @@ En **Inicio** tocas **¡TOMAR!**: la cápsula cae al frasco y ganas +100 puntos.
 - **Amarillo ½:** parcial.
 - **Rojo ✗:** sin tomar.
 
-Al tocar un día ves qué tomas se cumplieron.
+En la vista de mes, al tocar un día ves qué tomas se cumplieron y a qué hora las registraste.
 
 ### Además
 - **Citas y estudios:** consultas, análisis, resonancias…, con preparación («ayuno de 8 horas») y avisos 1 día o 2 horas antes.
-- **Reserva:** la app descuenta cada toma y avisa cuando hay que **reponer**.
+- **Reserva:** la app descuenta cada toma y avisa cuando hay que **reponer** (al quedar 5, 2 y 1 días).
 - **Respaldo:** guarda todo (incluidas las fotos) en un archivo para recuperarlo en otro teléfono.
 - **Instalable desde un enlace** (versión web), con botón «Instalar en este dispositivo».
 

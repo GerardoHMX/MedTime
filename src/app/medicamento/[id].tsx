@@ -2,13 +2,14 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { type ReactNode, useMemo, useState } from 'react';
 import { Image, Pressable, TextInput, View } from 'react-native';
 
+import { DateField, TimeField } from '@/components/DateTimePicker';
 import { FadeIn } from '@/components/FadeIn';
 import { FORM_COLORS, FormIcon, instructionPixel, PixelIcon } from '@/components/Pixel';
 import { showSnack } from '@/components/Snackbar';
-import { NumberStepper, TimeStepper } from '@/components/Stepper';
+import { NumberStepper } from '@/components/Stepper';
 import { FONT, MED_COLORS, useTheme } from '@/components/theme';
 import { Back, Btn, Choice, MedIcon, P, Panel, Screen, T, Tag } from '@/components/ui';
-import { addDays, capitalize, dateKey, longDate, parseDateKey, shortDate, WEEKDAY_NAMES, WEEKDAY_SHORT } from '@/lib/dates';
+import { addDays, capitalize, dateKey, parseDateKey, shortDate, WEEKDAY_NAMES, WEEKDAY_SHORT } from '@/lib/dates';
 import { deletePhoto, pickPhoto } from '@/lib/files';
 import { normalizePerDose, ruleFor } from '@/lib/quantity';
 import { amountLine, INTERVAL_OPTIONS, SUGGESTED_TIMES, timesInOrder, unitWord } from '@/lib/schedule';
@@ -117,19 +118,21 @@ export default function MedicineWizard() {
   };
 
   const footer = (
-    <View style={{ flexDirection: 'row', gap: 10 }}>
-      {step > 0 ? <Btn label="Atrás" icon="back" height={62} onPress={() => go(step - 1)} /> : null}
-      <Btn
-        variant={last ? 'green' : 'yellow'}
-        pixel
-        size={16}
-        height={62}
-        label={last ? 'GUARDAR' : 'SIGUIENTE'}
-        icon={last ? 'check' : 'next'}
-        style={{ flex: 1 }}
-        onPress={() => (last ? save() : go(step + 1))}
-      />
-      {existing && !last ? <Btn variant="green" icon="check" label="Guardar" height={62} onPress={save} accessibilityLabel="Guardar cambios ahora" /> : null}
+    <View style={{ gap: 12 }}>
+      {existing && !last ? <Btn variant="green" icon="check" label="Guardar cambios" onPress={save} /> : null}
+      <View style={{ flexDirection: 'row', gap: 10 }}>
+        {step > 0 ? <Btn label="Atrás" icon="back" height={62} onPress={() => go(step - 1)} /> : null}
+        <Btn
+          variant={last ? 'green' : 'yellow'}
+          pixel
+          size={16}
+          height={62}
+          label={last ? 'GUARDAR' : 'SIGUIENTE'}
+          icon={last ? 'check' : step === 0 ? 'next' : undefined}
+          style={{ flex: 1 }}
+          onPress={() => (last ? save() : go(step + 1))}
+        />
+      </View>
     </View>
   );
 
@@ -262,7 +265,7 @@ export default function MedicineWizard() {
                   </View>
                 </Field>
                 <Field label="Primera toma del día">
-                  <TimeStepper label="Primera toma" value={m.firstTime} onChange={(firstTime) => set({ firstTime })} />
+                  <TimeField label="Empieza a las" value={m.firstTime} onChange={(firstTime) => set({ firstTime })} />
                 </Field>
               </>
             ) : null}
@@ -274,10 +277,7 @@ export default function MedicineWizard() {
                   ))}
                 </View>
                 {m.times.map((t, i) => (
-                  <View key={i} style={{ gap: 6 }}>
-                    <P size={11} color={c.muted}>{`TOMA ${i + 1}`}</P>
-                    <TimeStepper label={`Toma ${i + 1}`} value={t} onChange={(v) => set({ times: m.times.map((x, j) => (j === i ? v : x)) })} />
-                  </View>
+                  <TimeField key={i} label={`Toma ${i + 1}`} value={t} onChange={(v) => set({ times: m.times.map((x, j) => (j === i ? v : x)) })} />
                 ))}
               </Field>
             ) : null}
@@ -302,16 +302,7 @@ export default function MedicineWizard() {
         {step === 2 ? (
           <>
             <Field label="Empieza">
-              <Panel style={{ gap: 12 }}>
-                <T weight="black" size={21}>
-                  {capitalize(longDate(start))}
-                </T>
-                <View style={{ flexDirection: 'row', gap: 8 }}>
-                  <Btn icon="back" label="Antes" style={{ flex: 1 }} onPress={() => set({ startDate: dateKey(addDays(start, -1)) })} />
-                  <Btn variant="yellow" label="Hoy" style={{ flex: 1 }} onPress={() => set({ startDate: dateKey(new Date()) })} />
-                  <Btn icon="next" label="Después" style={{ flex: 1 }} onPress={() => set({ startDate: dateKey(addDays(start, 1)) })} />
-                </View>
-              </Panel>
+              <DateField value={m.startDate} onChange={(startDate) => set({ startDate })} />
             </Field>
             <Field label="Duración">
               <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
@@ -377,7 +368,7 @@ export default function MedicineWizard() {
                       style={{ flex: 1 }}
                       onPress={() => {
                         actions.deleteMed(existing.id);
-                        showSnack(`${existing.name} eliminada`, () => actions.saveMed(existing));
+                        showSnack(`${existing.name} eliminada`, () => actions.restoreMed(existing));
                         if (router.canGoBack()) router.back();
                         else router.replace('/medicinas');
                       }}

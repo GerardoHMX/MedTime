@@ -1,6 +1,6 @@
 import { describe, expect, it } from '@jest/globals';
 
-import { dateKey } from '../dates';
+import { dateKey, monthGrid } from '../dates';
 import {
   adherenceOn,
   amountText,
@@ -14,7 +14,7 @@ import {
   needsRefill,
   timesInOrder,
 } from '../schedule';
-import { daypartOf, groupByDaypart } from '../dayparts';
+import { daypartOf, groupByDaypart, spokenTime } from '../dayparts';
 import { planNotifications } from '../plan';
 import { formatAmount, normalizePerDose, parseAmount, snapToStep } from '../quantity';
 import type { AppData, Medication } from '../types';
@@ -140,7 +140,7 @@ describe('planNotifications', () => {
     const m = med({ mode: 'times', times: ['09:00', '12:00', '20:00'], durationDays: 0, startDate: '2026-11-01' });
     const k12 = doseKey(dateKey(now), m.id, '12:00');
     const plan = planNotifications(data([m], { log: { [k12]: 'taken' } }), now, { maxDays: 2, max: 60 });
-    expect(plan.doses.map((p) => `${p.dose.date} ${p.dose.time}`)).toEqual([
+    expect(plan.groups.map((g) => `${g.doses[0].date} ${g.doses[0].time}`)).toEqual([
       '2026-12-06 20:00',
       '2026-12-07 09:00',
       '2026-12-07 12:00',
@@ -151,17 +151,17 @@ describe('planNotifications', () => {
     const m = med({ mode: 'times', times: ['09:30'], durationDays: 0, startDate: '2026-11-01' });
     const k = doseKey('2026-12-06', m.id, '09:30');
     const plan = planNotifications(data([m], { snoozed: { [k]: '10:05' } }), now, { maxDays: 1, max: 60 });
-    expect(plan.doses[0].at).toEqual(new Date(2026, 11, 6, 10, 5));
+    expect(plan.groups[0].at).toEqual(new Date(2026, 11, 6, 10, 5));
   });
   it('respeta el límite y avisa para abrir la app al final', () => {
     const m = med({ mode: 'interval', everyHours: 4, durationDays: 0, startDate: '2026-11-01' });
     const plan = planNotifications(data([m]), now, { maxDays: 30, max: 10 });
-    expect(plan.doses).toHaveLength(10);
-    expect(plan.reopenReminderAt).not.toBeNull();
+    expect(plan.groups.length + plan.repeats.length + plan.reopenAt.length).toBeLessThanOrEqual(10);
+    expect(plan.reopenAt.length).toBeGreaterThan(0);
   });
   it('sin reaviso si cubre todo el tratamiento', () => {
     const plan = planNotifications(data([med()]), now, { maxDays: 14, max: 60 });
-    expect(plan.reopenReminderAt).toBeNull();
+    expect(plan.reopenAt).toEqual([]);
   });
 });
 
@@ -209,6 +209,17 @@ describe('momentos del día', () => {
     expect(daypartOf('12:00')).toBe('tarde');
     expect(daypartOf('19:00')).toBe('noche');
     expect(daypartOf('23:59')).toBe('noche');
+  });
+  it('dice la hora como se habla', () => {
+    expect(['00:15', '09:00', '12:00', '16:30', '21:05'].map(spokenTime)).toEqual([
+      '12:15 de la madrugada', '9:00 de la mañana', '12:00 de la tarde', '4:30 de la tarde', '9:05 de la noche',
+    ]);
+  });
+  it('el mes empieza en lunes', () => {
+    const jan = monthGrid(new Date(2027, 0, 1)); // viernes
+    expect(jan.findIndex(Boolean)).toBe(4);
+    expect(jan).toHaveLength(35);
+    expect(monthGrid(new Date(2028, 1, 1)).filter(Boolean)).toHaveLength(29);
   });
   it('agrupa en orden sin grupos vacíos', () => {
     const g = groupByDaypart(['20:00', '08:00', '09:00'], (t) => t);

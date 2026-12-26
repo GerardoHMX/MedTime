@@ -5,16 +5,20 @@ export const APPOINTMENT_KINDS: { kind: AppointmentKind; label: string; hint: st
   { kind: 'consulta', label: 'Consulta', hint: 'Con tu médico o especialista' },
   { kind: 'revision', label: 'Revisión', hint: 'Control o seguimiento' },
   { kind: 'laboratorio', label: 'Análisis de laboratorio', hint: 'Sangre, orina…' },
-  { kind: 'resonancia', label: 'Resonancia magnética', hint: 'Estudio de imagen' },
-  { kind: 'tomografia', label: 'Tomografía', hint: 'Estudio de imagen' },
-  { kind: 'rayosx', label: 'Rayos X', hint: 'Radiografía' },
-  { kind: 'ultrasonido', label: 'Ultrasonido', hint: 'Ecografía' },
-  { kind: 'dental', label: 'Dentista', hint: 'Consulta dental' },
-  { kind: 'vacuna', label: 'Vacuna', hint: 'Aplicación de vacuna' },
   { kind: 'otro', label: 'Otro', hint: 'Cualquier otra cita' },
 ];
 
-export const kindLabel = (k: AppointmentKind) => APPOINTMENT_KINDS.find((x) => x.kind === k)?.label ?? 'Cita';
+/** Tipos que ya no se ofrecen; las citas guardadas con ellos conservan su nombre. */
+const OLD_KINDS: Partial<Record<AppointmentKind, string>> = {
+  resonancia: 'Resonancia magnética',
+  tomografia: 'Tomografía',
+  rayosx: 'Rayos X',
+  ultrasonido: 'Ultrasonido',
+  dental: 'Dentista',
+  vacuna: 'Vacuna',
+};
+
+export const kindLabel = (k: AppointmentKind) => APPOINTMENT_KINDS.find((x) => x.kind === k)?.label ?? OLD_KINDS[k] ?? 'Cita';
 
 /** Título visible: el que escribió la persona o el nombre del tipo. */
 export const appointmentTitle = (a: Appointment) => a.title.trim() || kindLabel(a.kind);

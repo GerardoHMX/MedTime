@@ -1,10 +1,12 @@
 import {
   addDays,
+  atTime,
   dateKey,
   daysBetween,
   fromMinutes,
   minutesOfDay,
   parseDateKey,
+  parseStamp,
   startOfDay,
   toMinutes,
 } from './dates';
@@ -54,14 +56,33 @@ export function isActiveOn(med: Medication, day: Date): boolean {
 
 export const doseKey = (date: string, medId: string, time: string) => `${date}|${medId}|${time}`;
 
+/** La medicina con el horario que tenía ese día. */
+function scheduleAt(med: Medication, day: Date): Medication {
+  const key = dateKey(day);
+  const past = med.history?.find((r) => key < r.until);
+  return past ? { ...med, ...past } : med;
+}
+
+/** Medicinas actuales y eliminadas, para ver el historial completo. */
+export const withArchived = (data: Pick<AppData, 'meds' | 'archived'>) => [...data.meds, ...(data.archived ?? [])];
+
 /**
  * Horas de un medicamento en un día concreto. En "cada N horas" el tratamiento
  * empieza en la primera toma: el día de inicio no incluye horas anteriores a
  * ella, y esas tomas nocturnas pasan al día siguiente del último
  * (7 días cada 8 horas = 21 tomas).
  */
-export function timesOn(med: Medication, day: Date): string[] {
+export function timesOn(current: Medication, day: Date): string[] {
+  const times = scheduledTimes(current, day);
+  if (!current.createdAt) return times;
+  // Lo anterior a agregarla no se pide; se deja una hora de margen para la toma que toca ahora.
+  const from = parseStamp(current.createdAt).getTime() - LATE_AFTER_MIN * 60_000;
+  return times.filter((t) => atTime(dateKey(day), t).getTime() >= from);
+}
+
+function scheduledTimes(current: Medication, day: Date): string[] {
   const d = startOfDay(day);
+  const med = scheduleAt(current, d);
   const times = dailyTimes(med);
   if (med.mode !== 'interval') return isActiveOn(med, d) ? times : [];
   const first = toMinutes(med.firstTime);
@@ -83,18 +104,32 @@ export function dosesOn(meds: Medication[], day: Date): Dose[] {
   return out.sort((a, b) => a.time.localeCompare(b.time) || a.med.name.localeCompare(b.med.name));
 }
 
+/** Momento en que suena una toma: su hora o, si se pospuso, la nueva. */
+export function effectiveAt(dose: Dose, snoozed: AppData['snoozed']): Date {
+  const at = atTime(dose.date, dose.time);
+  const value = snoozed[dose.key];
+  if (!value) return at;
+  const until = value.includes('T') ? parseStamp(value) : atTime(dose.date, value);
+  return until > at ? until : at;
+}
+
 export function doseStatus(dose: Dose, data: Pick<AppData, 'log' | 'snoozed'>, now: Date): DoseStatus {
   const logged = data.log[dose.key];
   if (logged) return logged;
   const today = dateKey(now);
-  if (dose.date < today) return 'missed';
   if (dose.date > today) return 'future';
-  const nowMin = minutesOfDay(now);
-  const snoozedTo = data.snoozed[dose.key];
-  if (snoozedTo && nowMin < toMinutes(snoozedTo)) return 'snoozed';
-  if (nowMin >= toMinutes(dose.time) + LATE_AFTER_MIN) return 'late';
-  if (nowMin >= toMinutes(dose.time)) return 'due';
-  return 'pending';
+  const at = atTime(dose.date, dose.time);
+  const rings = effectiveAt(dose, data.snoozed);
+  if (now < rings) return rings > at ? 'snoozed' : 'pending';
+  const late = LATE_AFTER_MIN * 60_000;
+  // Las tomas de anoche siguen vigentes un rato después de medianoche.
+  if (dose.date < today) return now.getTime() < rings.getTime() + late ? 'due' : 'missed';
+  return now.getTime() >= at.getTime() + late ? 'late' : 'due';
+}
+
+/** Tomas de anoche que siguen vigentes (pospuestas o recién sonadas). */
+export function carriedOver(data: AppData, now: Date): Dose[] {
+  return dosesOn(data.meds, addDays(startOfDay(now), -1)).filter((d) => ['due', 'snoozed'].includes(doseStatus(d, data, now)));
 }
 
 export const STATUS_LABEL: Record<DoseStatus, string> = {
@@ -149,7 +184,7 @@ export function daysLeft(med: Medication, today: Date): number | null {
 
 /** Cumplimiento de un día: tomas registradas sobre tomas que ya debían tomarse. */
 export function adherenceOn(data: AppData, day: Date, now: Date) {
-  const statuses = dosesOn(data.meds, day).map((d) => doseStatus(d, data, now));
+  const statuses = dosesOn(withArchived(data), day).map((d) => doseStatus(d, data, now));
   const due = statuses.filter((s) => !['pending', 'future', 'snoozed', 'due'].includes(s));
   const taken = due.filter((s) => s === 'taken').length;
   return { taken, total: due.length };

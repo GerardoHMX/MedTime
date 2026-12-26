@@ -2,13 +2,12 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { type ReactNode, useState } from 'react';
 import { TextInput, View } from 'react-native';
 
-import { DateBlock } from '@/components/DateBlock';
+import { DateTimePicker } from '@/components/DateTimePicker';
 import { showSnack } from '@/components/Snackbar';
-import { NumberStepper, TimeStepper } from '@/components/Stepper';
 import { FONT, useTheme } from '@/components/theme';
-import { Back, Btn, Choice, P, Panel, Screen, T } from '@/components/ui';
-import { APPOINTMENT_KINDS, DEFAULT_REMINDERS, kindLabel, relativeDay, REMINDER_OPTIONS } from '@/lib/appointments';
-import { addDays, capitalize, dateKey, longDate, parseDateKey } from '@/lib/dates';
+import { Back, Btn, Choice, P, Screen, T } from '@/components/ui';
+import { APPOINTMENT_KINDS, DEFAULT_REMINDERS, kindLabel, REMINDER_OPTIONS } from '@/lib/appointments';
+import { addDays, dateKey } from '@/lib/dates';
 import type { Appointment } from '@/lib/types';
 import { actions, useData } from '@/state/store';
 
@@ -19,13 +18,8 @@ const PLACEHOLDERS: Partial<Record<Appointment['kind'], string>> = {
   consulta: 'Ej. Cardiología',
   revision: 'Ej. Revisión de presión',
   laboratorio: 'Ej. Química sanguínea',
-  resonancia: 'Ej. Resonancia de rodilla',
-  tomografia: 'Ej. Tomografía de tórax',
-  rayosx: 'Ej. Radiografía de columna',
-  ultrasonido: 'Ej. Ultrasonido abdominal',
+  otro: 'Ej. Dentista, vacuna o radiografía',
 };
-
-const daysInMonth = (y: number, m: number) => new Date(y, m, 0).getDate();
 
 const newAppointment = (): Appointment => ({
   id: `c${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`,
@@ -46,10 +40,6 @@ export default function AppointmentForm() {
   const [a, setA] = useState<Appointment>(() => existing ?? newAppointment());
   const { c, fs } = useTheme();
   const set = (patch: Partial<Appointment>) => setA((prev) => ({ ...prev, ...patch }));
-
-  const d = parseDateKey(a.date);
-  const today = new Date();
-  const setDate = (y: number, m: number, day: number) => set({ date: dateKey(new Date(y, m - 1, Math.min(day, daysInMonth(y, m)))) });
 
   const input = {
     height: 58,
@@ -96,43 +86,8 @@ export default function AppointmentForm() {
         <TextInput value={a.title} onChangeText={(title) => set({ title })} placeholder={PLACEHOLDERS[a.kind] ?? 'Ej. Control anual'} placeholderTextColor="#8C93C4" accessibilityLabel="Nombre de la cita" style={input} />
       </Field>
 
-      <Field label="Fecha">
-        <Panel style={{ flexDirection: 'row', alignItems: 'center', gap: 14 }}>
-          <DateBlock date={a.date} />
-          <View style={{ flex: 1 }}>
-            <T weight="black" size={20}>
-              {capitalize(longDate(d))}
-            </T>
-            <T size={17} color={c.warnText}>
-              {relativeDay(a.date, today)}
-            </T>
-          </View>
-        </Panel>
-        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
-          {(
-            [
-              ['Hoy', 0],
-              ['Mañana', 1],
-              ['En 1 semana', 7],
-              ['En 2 semanas', 14],
-              ['En 1 mes', 30],
-            ] as const
-          ).map(([label, n]) => (
-            <Choice key={label} radio label={label} selected={a.date === dateKey(addDays(today, n))} onPress={() => set({ date: dateKey(addDays(today, n)) })} />
-          ))}
-        </View>
-        <Panel style={{ gap: 12 }}>
-          <P size={11} color={c.muted}>
-            O ESCRIBE LA FECHA
-          </P>
-          <NumberStepper label="Día" unit="día" value={d.getDate()} min={1} max={daysInMonth(d.getFullYear(), d.getMonth() + 1)} onChange={(v) => setDate(d.getFullYear(), d.getMonth() + 1, v)} />
-          <NumberStepper label="Mes" unit="mes" value={d.getMonth() + 1} min={1} max={12} onChange={(v) => setDate(d.getFullYear(), v, d.getDate())} />
-          <NumberStepper label="Año" unit="año" value={d.getFullYear()} min={today.getFullYear() - 1} max={today.getFullYear() + 5} onChange={(v) => setDate(v, d.getMonth() + 1, d.getDate())} />
-        </Panel>
-      </Field>
-
-      <Field label="Hora">
-        <TimeStepper label="Hora de la cita" value={a.time} onChange={(time) => set({ time })} />
+      <Field label="Fecha y hora">
+        <DateTimePicker date={a.date} time={a.time} onChange={set} />
       </Field>
 
       <Field label="Médico" hint="Opcional">

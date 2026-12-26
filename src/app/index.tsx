@@ -1,6 +1,6 @@
 import { type Href, router, useFocusEffect } from 'expo-router';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Animated, Easing, Linking, Platform, Pressable, View } from 'react-native';
+import { Animated, AppState, Easing, Linking, Platform, Pressable, View } from 'react-native';
 
 import { NATIVE_DRIVER, useReducedMotion } from '@/components/motion';
 import { instructionPixel, PixelIcon, type PixelIconName } from '@/components/Pixel';
@@ -8,9 +8,9 @@ import { showSnack } from '@/components/Snackbar';
 import { useTheme } from '@/components/theme';
 import { Btn, Capsule, MedIcon, P, Panel, Screen, T } from '@/components/ui';
 import { useNow } from '@/components/useNow';
-import { minutesOfDay, toMinutes } from '@/lib/dates';
-import { ALARMS_SUPPORTED, getPermission, requestPermission, rescheduleAll } from '@/lib/notifications';
-import { amountLine, doseStatus, dosesOn } from '@/lib/schedule';
+import { fromMinutes, minutesOfDay, toMinutes } from '@/lib/dates';
+import { ALARMS_SUPPORTED, canRingExactly, getPermission, requestExactAlarms, requestPermission, rescheduleAll } from '@/lib/notifications';
+import { amountLine, carriedOver, doseStatus, dosesOn, effectiveAt, needsRefill, withArchived } from '@/lib/schedule';
 import { points, POINTS_PER_DOSE, streak } from '@/lib/stats';
 import type { DoseStatus } from '@/lib/types';
 import { actions, getData, useData } from '@/state/store';
@@ -18,15 +18,30 @@ import { actions, getData, useData } from '@/state/store';
 const DAYS = ['DOM', 'LUN', 'MAR', 'MIÉ', 'JUE', 'VIE', 'SÁB'];
 const MONTHS = ['ENE', 'FEB', 'MAR', 'ABR', 'MAY', 'JUN', 'JUL', 'AGO', 'SEP', 'OCT', 'NOV', 'DIC'];
 
+/** Tiempo en que se ignora otro toque en los botones de la toma. */
+const DOUBLE_TAP_MS = 1500;
+
 export default function Home() {
   const data = useData();
   const now = useNow();
   const { c } = useTheme();
   const [msg, setMsg] = useState<{ id: number; text: string } | null>(null);
+  const [exact, setExact] = useState(true);
+  const lastTap = useRef(0);
   const [permission, setPermission] = useState<'granted' | 'denied' | 'undetermined'>('granted');
 
   useEffect(() => {
-    if (ALARMS_SUPPORTED) getPermission().then(setPermission).catch(() => {});
+    if (!ALARMS_SUPPORTED) return;
+    const check = () => {
+      getPermission().then(setPermission).catch(() => {});
+      canRingExactly().then(setExact).catch(() => {});
+    };
+    check();
+    // Al volver de los ajustes del teléfono.
+    const sub = AppState.addEventListener('change', (s) => {
+      if (s === 'active') check();
+    });
+    return () => sub.remove();
   }, []);
   useEffect(() => {
     if (!msg) return;
@@ -34,12 +49,16 @@ export default function Home() {
     return () => clearTimeout(t);
   }, [msg]);
 
-  const today = useMemo(() => dosesOn(data.meds, now).map((d) => ({ dose: d, status: doseStatus(d, data, now) })), [data, now]);
+  const today = useMemo(() => dosesOn(withArchived(data), now).map((d) => ({ dose: d, status: doseStatus(d, data, now) })), [data, now]);
   const taken = today.filter((x) => x.status === 'taken').length;
-  const overdue = today.find((x) => x.status === 'due' || x.status === 'late');
-  const focus = overdue ?? today.find((x) => x.status === 'pending' || x.status === 'snoozed');
-  const focusAt = focus ? (data.snoozed[focus.dose.key] ?? focus.dose.time) : '';
+  // Primero lo de anoche que sigue vigente (p. ej. pospuesto a las 23:55).
+  const candidates = [...carriedOver(data, now).map((d) => ({ dose: d, status: doseStatus(d, data, now) })), ...today];
+  const overdue = candidates.find((x) => x.status === 'due' || x.status === 'late');
+  const focus = overdue ?? candidates.find((x) => x.status === 'pending' || x.status === 'snoozed');
+  const focusAt = focus ? fromMinutes(minutesOfDay(effectiveAt(focus.dose, data.snoozed))) : '';
   const allDone = today.length > 0 && !today.some((x) => !['taken', 'skipped'].includes(x.status));
+
+  const low = data.meds.filter((m) => needsRefill(m, now));
 
   // Solo en la web: el widget de Lienzo Web aparece en Inicio y nunca con una toma pendiente.
   const canPromote = !overdue;
@@ -53,8 +72,16 @@ export default function Home() {
     }, [canPromote]),
   );
 
-  const take = (key: string) => {
+  // Al registrar una toma, los botones pasan a la siguiente: un doble toque no debe afectarla.
+  const once = (fn: () => void) => {
+    if (Date.now() - lastTap.current < DOUBLE_TAP_MS) return;
+    lastTap.current = Date.now();
+    fn();
+  };
+
+  const take = (key: string, name: string) => {
     actions.markTaken(key);
+    showSnack(`${name} registrada`, () => actions.undo(key));
     setMsg({ id: Date.now(), text: `¡+${POINTS_PER_DOSE}! BIEN HECHO` });
   };
 
@@ -89,6 +116,22 @@ export default function Home() {
             }
             const ok = await requestPermission();
             setPermission(ok ? 'granted' : 'denied');
+            if (ok) rescheduleAll(getData());
+          }}
+        />
+      ) : null}
+      {permission === 'granted' && !exact ? (
+        <Btn
+          variant="red"
+          icon="bell"
+          label="Permitir alarmas a la hora exacta"
+          size={16}
+          onPress={async () => {
+            const ok = await requestExactAlarms().catch(() => {
+              Linking.openSettings().catch(() => {});
+              return false;
+            });
+            setExact(ok);
             if (ok) rescheduleAll(getData());
           }}
         />
@@ -141,27 +184,35 @@ export default function Home() {
               {inMinutes(toMinutes(focusAt) - minutesOfDay(now))}
             </T>
           ) : null}
-          <Btn variant="green" pixel size={22} height={74} label="¡TOMAR!" accessibilityLabel={`Ya tomé ${focus.dose.med.name}`} onPress={() => take(focus.dose.key)} />
+          {focus.status === 'pending' ? (
+            <Btn variant="dark" icon="check" label="Tomar antes de la hora" height={62} accessibilityLabel={`Ya tomé ${focus.dose.med.name}, antes de la hora`} onPress={() => once(() => take(focus.dose.key, focus.dose.med.name))} />
+          ) : (
+            <Btn variant="green" pixel size={22} height={74} label="¡TOMAR!" accessibilityLabel={`Ya tomé ${focus.dose.med.name}`} onPress={() => once(() => take(focus.dose.key, focus.dose.med.name))} />
+          )}
           <View style={{ flexDirection: 'row', gap: 10 }}>
-            <Btn
-              variant="dark"
-              icon="clock"
-              label="En 10 min"
-              size={17}
-              style={{ flex: 1 }}
-              onPress={() => showSnack(`Te lo recordaré a las ${actions.snooze(focus.dose.key)}`)}
-            />
+            {focus.status === 'pending' ? null : (
+              <Btn
+                variant="dark"
+                icon="clock"
+                label="En 10 min"
+                size={17}
+                style={{ flex: 1 }}
+                onPress={() => once(() => showSnack(`Te lo recordaré a las ${actions.snooze(focus.dose.key)}`))}
+              />
+            )}
             <Btn
               variant="dark"
               icon="cross"
               label="Omitir"
               size={17}
               style={{ flex: 1 }}
-              onPress={() => {
-                const key = focus.dose.key;
-                actions.skip(key);
-                showSnack('Toma omitida', () => actions.undo(key));
-              }}
+              onPress={() =>
+                once(() => {
+                  const key = focus.dose.key;
+                  actions.skip(key);
+                  showSnack('Toma omitida', () => actions.undo(key));
+                })
+              }
             />
           </View>
         </Panel>
@@ -175,6 +226,16 @@ export default function Home() {
           </T>
         </Panel>
       )}
+
+      {low.length ? (
+        <Btn
+          variant="panel"
+          icon="info"
+          size={16}
+          label={low.length === 1 ? `Hay que reponer ${low[0].name}` : `Hay que reponer ${low.length} medicinas`}
+          onPress={() => router.push('/medicinas')}
+        />
+      ) : null}
 
       {/* Menú: todo lo demás vive en otras pantallas */}
       <View accessibilityRole="menu" style={{ gap: 10 }}>
@@ -228,12 +289,11 @@ function Jar({ items, taken }: { items: { key: string; color: string; status: Do
   const { c } = useTheme();
   return (
     <View accessible accessibilityLabel={`Frasco del día: ${taken} de ${items.length} tomas`} style={{ alignItems: 'center' }}>
-      <View style={{ width: 220, height: 24, backgroundColor: c.red, borderWidth: 4, borderColor: c.edge }} />
-      <View style={{ width: 180, height: 10, backgroundColor: c.muted, borderLeftWidth: 4, borderRightWidth: 4, borderColor: c.edge }} />
+      <View style={{ width: '74%', height: 24, backgroundColor: c.red, borderWidth: 4, borderColor: c.edge }} />
+      <View style={{ width: '60%', height: 10, backgroundColor: c.muted, borderLeftWidth: 4, borderRightWidth: 4, borderColor: c.edge }} />
       <View
         style={{
-          width: 300,
-          maxWidth: '100%',
+          width: '100%',
           minHeight: 140,
           backgroundColor: 'rgba(159,180,255,0.14)',
           borderWidth: 4,

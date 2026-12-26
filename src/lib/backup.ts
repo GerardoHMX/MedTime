@@ -50,8 +50,10 @@ export function parseBackup(text: string): ParsedBackup {
       exportedAt: String(b.exportedAt ?? ''),
       data: {
         ...(d as AppData),
+        archived: Array.isArray(d.archived) ? d.archived : [],
         appointments: Array.isArray(d.appointments) ? d.appointments : [],
         log: d.log ?? {},
+        takenAt: d.takenAt ?? {},
         snoozed: d.snoozed ?? {},
         asNeeded: d.asNeeded ?? {},
       },

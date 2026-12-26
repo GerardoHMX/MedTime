@@ -11,7 +11,7 @@ import { AppLoader } from '@/components/AppLoader';
 import { showSnack, SnackbarHost } from '@/components/Snackbar';
 import { useTheme } from '@/components/theme';
 import { listenToResponses, rescheduleAll, setupNotifications } from '@/lib/notifications';
-import { actions, getData, loadData, onDataSaved, useLoaded } from '@/state/store';
+import { actions, getData, loadData, isLoaded, onDataSaved, useLoaded } from '@/state/store';
 
 // Mantiene la pantalla de inicio nativa hasta que se dibuje el cargador animado.
 SplashScreen.preventAutoHideAsync().catch(() => {});
@@ -40,7 +40,8 @@ export default function RootLayout() {
     loadData();
     const off = onDataSaved((d) => rescheduleAll(d));
     const sub = AppState.addEventListener('change', (s) => {
-      if (s === 'active') rescheduleAll(getData());
+      // Sin datos cargados se cancelarían todas las alarmas.
+      if (s === 'active' && isLoaded()) rescheduleAll(getData());
     });
     return () => {
       off();
@@ -56,16 +57,23 @@ export default function RootLayout() {
         router.push('/citas');
         return;
       }
-      const key = payload.doseKey;
-      if (payload.kind !== 'dose' || !key) return;
-      if (action === 'taken') {
-        actions.markTaken(key);
-        showSnack('Toma registrada', () => actions.undo(key));
-      } else if (action === 'snooze') {
-        const until = actions.snooze(key);
-        showSnack(`Te lo recordaré a las ${until}`);
+      if (payload.kind === 'refill') {
+        router.push('/medicinas');
+        return;
+      }
+      if (payload.kind !== 'dose' || !payload.doseKeys?.length) return;
+      // Un aviso viejo o repetido no debe tocar lo que ya se registró.
+      const keys = payload.doseKeys.filter((k) => !getData().log[k]);
+      if (action === 'open') {
+        router.push({ pathname: '/alarma', params: { key: payload.doseKeys.join(',') } });
+      } else if (!keys.length) {
+        showSnack('Esta toma ya estaba registrada');
+      } else if (action === 'taken') {
+        keys.forEach((k) => actions.markTaken(k));
+        showSnack(keys.length > 1 ? `${keys.length} tomas registradas` : 'Toma registrada', () => keys.forEach((k) => actions.undo(k)));
       } else {
-        router.push({ pathname: '/alarma', params: { key } });
+        const until = keys.map((k) => actions.snooze(k))[0];
+        showSnack(`Te lo recordaré a las ${until}`);
       }
     });
   }, [loaded]);

@@ -163,7 +163,7 @@ export default function CalendarScreen() {
           <T weight="black" size={17} color={c.soft}>
             {`${count('full')} días completos · ${count('partial')} parciales · ${count('none')} sin tomar`}
           </T>
-          <DayDetail day={selected} p={sel} />
+          <DayDetail day={selected} p={sel} takenAt={data.takenAt} />
         </>
       )}
     </Screen>
@@ -250,7 +250,7 @@ function WeekRow({ day, p, isToday }: { day: Date; p: DayProgress; isToday: bool
   );
 }
 
-function DayDetail({ day, p }: { day: Date; p: DayProgress }) {
+function DayDetail({ day, p, takenAt }: { day: Date; p: DayProgress; takenAt?: Record<string, string> }) {
   const { c } = useTheme();
   const l = look(p.state, c);
   return (
@@ -272,9 +272,16 @@ function DayDetail({ day, p }: { day: Date; p: DayProgress }) {
               <P size={12} style={{ width: 64 }}>
                 {dose.time}
               </P>
-              <T weight="black" size={17} style={{ flex: 1 }}>
-                {dose.med.name}
-              </T>
+              <View style={{ flex: 1 }}>
+                <T weight="black" size={17}>
+                  {dose.med.name}
+                </T>
+                {ok && takenAt?.[dose.key] ? (
+                  <T size={15} color={c.soft}>
+                    {`Registrada a las ${takenAt[dose.key].split('T')[1]}`}
+                  </T>
+                ) : null}
+              </View>
               <T weight="black" size={18} color={ok ? c.green : bad ? c.red : c.faint}>
                 {ok ? '✓' : bad ? '✗' : '·'}
               </T>

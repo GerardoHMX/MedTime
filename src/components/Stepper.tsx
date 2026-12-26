@@ -1,12 +1,11 @@
 import { useState } from 'react';
 import { Pressable, TextInput, View } from 'react-native';
 
-import { fromMinutes, toMinutes } from '@/lib/dates';
 import { formatAmount, parseAmount, snapToStep } from '@/lib/quantity';
 
 import { PixelIcon } from './Pixel';
 import { FONT, useTheme } from './theme';
-import { P, T } from './ui';
+import { T } from './ui';
 
 /** Botón cuadrado de − o + que se hunde al tocarlo. */
 function StepButton({ plus, a11y, onPress }: { plus: boolean; a11y: string; onPress: () => void }) {
@@ -136,58 +135,6 @@ export function NumberStepper({
           {note}
         </T>
       ) : null}
-    </View>
-  );
-}
-
-/** Hora con botones grandes: ± 1 hora y ± 5 minutos. */
-export function TimeStepper({ value, onChange, label }: { value: string; onChange: (hhmm: string) => void; label: string }) {
-  const { c } = useTheme();
-  const m = toMinutes(value);
-  const shift = (delta: number) => onChange(fromMinutes(m + delta));
-  const small = (txt: string, a11y: string, delta: number) => (
-    <Pressable
-      accessibilityRole="button"
-      accessibilityLabel={`${label}: ${a11y}`}
-      onPress={() => shift(delta)}
-      style={({ pressed }) => ({
-        flex: 1,
-        height: 46,
-        alignItems: 'center',
-        justifyContent: 'center',
-        backgroundColor: c.bg,
-        borderWidth: 3,
-        borderColor: c.edge,
-        boxShadow: pressed ? 'none' : '0px 4px 0px #000000',
-        transform: [{ translateY: pressed ? 4 : 0 }],
-      })}
-    >
-      <T weight="black" size={16}>
-        {txt}
-      </T>
-    </Pressable>
-  );
-  return (
-    <View
-      accessible
-      accessibilityRole="adjustable"
-      accessibilityLabel={label}
-      accessibilityValue={{ text: value }}
-      accessibilityActions={[{ name: 'increment' }, { name: 'decrement' }]}
-      onAccessibilityAction={(e) => shift(e.nativeEvent.actionName === 'increment' ? 15 : -15)}
-      style={{ gap: 10, padding: 12, backgroundColor: c.panel, borderWidth: 3, borderColor: c.edge }}
-    >
-      <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 10 }}>
-        <StepButton plus={false} a11y={`${label}: una hora antes`} onPress={() => shift(-60)} />
-        <P size={26} color={c.yellow}>
-          {value}
-        </P>
-        <StepButton plus a11y={`${label}: una hora después`} onPress={() => shift(60)} />
-      </View>
-      <View style={{ flexDirection: 'row', gap: 10 }}>
-        {small('− 5 min', 'cinco minutos antes', -5)}
-        {small('+ 5 min', 'cinco minutos después', 5)}
-      </View>
     </View>
   );
 }

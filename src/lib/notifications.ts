@@ -2,8 +2,8 @@ import * as Notifications from 'expo-notifications';
 import { AndroidImportance } from 'expo-notifications';
 import { Platform } from 'react-native';
 
-import { planNotifications } from './plan';
-import { doseDescription } from './schedule';
+import { MAX_SCHEDULED, type PlannedGroup, planNotifications } from './plan';
+import { daysOfStock, doseDescription } from './schedule';
 import type { AppData } from './types';
 
 /** Funciona en iPhone y Android. En web no hay alarmas programadas. */
@@ -11,13 +11,17 @@ export const ALARMS_SUPPORTED = true;
 
 const CHANNEL_ID = 'tomas';
 const CATEGORY_ID = 'toma';
+const GROUP_CATEGORY_ID = 'tomas-juntas';
+/** Android no tiene el límite de 64 de iOS, así que cubre más días. */
+const MAX_NOTIFICATIONS = Platform.OS === 'android' ? 150 : MAX_SCHEDULED;
 export const ACTION_TAKEN = 'tomada';
 export const ACTION_SNOOZE = 'posponer';
 
 export interface DoseNotificationData {
-  doseKey?: string;
+  /** Tomas que avisa: una o varias a la misma hora. */
+  doseKeys?: string[];
   appointmentId?: string;
-  kind: 'dose' | 'reopen' | 'test' | 'appointment';
+  kind: 'dose' | 'reopen' | 'test' | 'appointment' | 'refill';
 }
 
 let configured = false;
@@ -50,6 +54,22 @@ export async function setupNotifications() {
     { identifier: ACTION_TAKEN, buttonTitle: 'Ya la tomé', options: { opensAppToForeground: true } },
     { identifier: ACTION_SNOOZE, buttonTitle: 'En 10 minutos', options: { opensAppToForeground: true } },
   ]);
+  await Notifications.setNotificationCategoryAsync(GROUP_CATEGORY_ID, [
+    { identifier: ACTION_TAKEN, buttonTitle: 'Ya las tomé todas', options: { opensAppToForeground: true } },
+    { identifier: ACTION_SNOOZE, buttonTitle: 'En 10 minutos', options: { opensAppToForeground: true } },
+  ]);
+}
+
+/** ¿Puede sonar a la hora exacta? Android 14 o posterior lo niega hasta que la persona lo permite. */
+export async function canRingExactly(): Promise<boolean> {
+  if (Platform.OS !== 'android') return true;
+  return (await Notifications.getExactAlarmPermissionsAsync()).granted;
+}
+
+/** Abre el ajuste de Android para permitir alarmas exactas. */
+export async function requestExactAlarms(): Promise<boolean> {
+  if (Platform.OS !== 'android') return true;
+  return (await Notifications.requestExactAlarmPermissionsAsync()).granted;
 }
 
 export async function getPermission(): Promise<'granted' | 'denied' | 'undetermined'> {
@@ -78,20 +98,9 @@ async function doReschedule(data: AppData) {
   if ((await getPermission()) !== 'granted') return;
   await Notifications.cancelAllScheduledNotificationsAsync();
 
-  const plan = planNotifications(data, new Date());
-  for (const { dose, at } of plan.doses) {
-    const payload: DoseNotificationData = { kind: 'dose', doseKey: dose.key };
-    await Notifications.scheduleNotificationAsync({
-      content: {
-        title: `Hora de tu medicina · ${dose.time}`,
-        body: doseDescription(dose.med),
-        data: { ...payload },
-        categoryIdentifier: CATEGORY_ID,
-        sound: 'default',
-      },
-      trigger: { type: Notifications.SchedulableTriggerInputTypes.DATE, date: at, channelId: CHANNEL_ID },
-    });
-  }
+  const plan = planNotifications(data, new Date(), { max: MAX_NOTIFICATIONS });
+  for (const g of plan.groups) await scheduleGroup(g, false);
+  for (const g of plan.repeats) await scheduleGroup(g, true);
 
   for (const r of plan.appointments) {
     const payload: DoseNotificationData = { kind: 'appointment', appointmentId: r.appointment.id };
@@ -101,21 +110,53 @@ async function doReschedule(data: AppData) {
     });
   }
 
-  if (plan.reopenReminderAt) {
+  if (plan.refill) {
+    const { at, meds } = plan.refill;
+    const payload: DoseNotificationData = { kind: 'refill' };
+    await Notifications.scheduleNotificationAsync({
+      content: {
+        title: meds.length > 1 ? 'Hay medicinas por reponer' : `Repón ${meds[0].name}`,
+        body: meds.map((m) => `${m.name}: te alcanza para ${daysOfStock(m) === 1 ? '1 día' : `${daysOfStock(m)} días`}`).join('\n'),
+        data: { ...payload },
+        sound: 'default',
+      },
+      trigger: { type: Notifications.SchedulableTriggerInputTypes.DATE, date: at, channelId: CHANNEL_ID },
+    });
+  }
+
+  for (const date of plan.reopenAt) {
     const payload: DoseNotificationData = { kind: 'reopen' };
     await Notifications.scheduleNotificationAsync({
       content: {
-        title: 'Abre MedTime',
-        body: 'Ábrela un momento para seguir recibiendo tus recordatorios.',
+        title: 'Abre MedTime para renovar tus alarmas',
+        body: 'Ábrela un momento. Si no, dejarás de recibir recordatorios.',
         data: { ...payload },
+        sound: 'default',
       },
-      trigger: {
-        type: Notifications.SchedulableTriggerInputTypes.DATE,
-        date: plan.reopenReminderAt,
-        channelId: CHANNEL_ID,
-      },
+      trigger: { type: Notifications.SchedulableTriggerInputTypes.DATE, date, channelId: CHANNEL_ID },
     });
   }
+}
+
+async function scheduleGroup({ at, doses }: PlannedGroup, repeat: boolean) {
+  const payload: DoseNotificationData = { kind: 'dose', doseKeys: doses.map((d) => d.key) };
+  const many = doses.length > 1;
+  const what = many ? `${doses.length} medicinas` : 'tu medicina';
+  await Notifications.scheduleNotificationAsync({
+    content: {
+      title: repeat ? `Aún no registras ${what} · ${doses[0].time}` : `Hora de ${what} · ${doses[0].time}`,
+      body: doses.map((d) => doseDescription(d.med)).join('\n'),
+      data: { ...payload },
+      categoryIdentifier: many ? GROUP_CATEGORY_ID : CATEGORY_ID,
+      sound: 'default',
+    },
+    trigger: {
+      type: Notifications.SchedulableTriggerInputTypes.DATE,
+      date: at,
+      channelId: CHANNEL_ID,
+      delivery: 'alarmClock',
+    },
+  });
 }
 
 /** Alarma de prueba en unos segundos. */

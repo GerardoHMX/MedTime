@@ -14,13 +14,19 @@ import { actions, useData } from '@/state/store';
 
 /** Pantalla completa al tocar una notificación: grande, clara y con voz. */
 export default function AlarmScreen() {
-  const { key } = useLocalSearchParams<{ key: string }>();
+  // Una o varias tomas de la misma hora, separadas por comas. Se registran de una en una.
+  const { key: param } = useLocalSearchParams<{ key: string }>();
   const data = useData();
   const { c } = useTheme();
   const reduced = useReducedMotion();
   const [bounce] = useState(() => new Animated.Value(0));
   const [blink] = useState(() => new Animated.Value(1));
-  const [done, setDone] = useState(false);
+  const [doneKey, setDoneKey] = useState('');
+  const keys = (param ?? '').split(',').filter((k) => data.meds.some((m) => m.id === k.split('|')[1]));
+  const pending = keys.filter((k) => !data.log[k]);
+  const [index, setIndex] = useState(() => Math.max(0, keys.findIndex((k) => !data.log[k])));
+  const key = keys[index];
+  const done = !!key && doneKey === key;
 
   const [, medId, time] = (key ?? '').split('|');
   const med = data.meds.find((m) => m.id === medId);
@@ -30,9 +36,9 @@ export default function AlarmScreen() {
   useEffect(() => {
     if (med && data.settings.autoVoice && !already) speak(phrase, data.settings.voiceRate);
     return () => stopSpeaking();
-    // Solo al abrir la pantalla.
+    // Solo al mostrar cada medicina.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  }, [key]);
 
   useEffect(() => {
     if (reduced) return;
@@ -83,6 +89,11 @@ export default function AlarmScreen() {
             {'¡HORA DE TU\nMEDICINA!'}
           </P>
         </Animated.View>
+        {keys.length > 1 ? (
+          <T weight="black" size={18} color={c.soft}>
+            {`Medicina ${index + 1} de ${keys.length}`}
+          </T>
+        ) : null}
         <P size={52} style={{ lineHeight: 64 }}>
           {time}
         </P>
@@ -138,7 +149,11 @@ export default function AlarmScreen() {
               {done ? `¡+${POINTS_PER_DOSE}!\nBIEN HECHO` : 'YA REGISTRASTE\nESTA TOMA'}
             </P>
           </Panel>
-          <Btn variant="yellow" label="Volver al inicio" height={62} onPress={close} />
+          {pending.length ? (
+            <Btn variant="yellow" icon="next" label={`Siguiente medicina (${pending.length})`} height={62} onPress={() => setIndex(keys.indexOf(pending[0]))} />
+          ) : (
+            <Btn variant="yellow" label="Volver al inicio" height={62} onPress={close} />
+          )}
         </View>
       ) : (
         <View style={{ gap: 14 }}>
@@ -150,7 +165,7 @@ export default function AlarmScreen() {
             label="¡YA LA TOMÉ!"
             onPress={() => {
               actions.markTaken(key);
-              setDone(true);
+              setDoneKey(key);
               stopSpeaking();
             }}
           />
@@ -162,7 +177,7 @@ export default function AlarmScreen() {
               height={60}
               style={{ flex: 1 }}
               onPress={() => {
-                showSnack(`Te lo recordaré a las ${actions.snooze(key)}`);
+                showSnack(`Te lo recordaré a las ${pending.map((k) => actions.snooze(k))[0]}`);
                 close();
               }}
             />
