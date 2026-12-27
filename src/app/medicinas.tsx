@@ -15,7 +15,7 @@ import { actions, useData } from '@/state/store';
 export default function Medicines() {
   const data = useData();
   const now = useNow();
-  const { c } = useTheme();
+  const { c, clara } = useTheme();
 
   return (
     <Screen justify="flex-start">
@@ -26,7 +26,7 @@ export default function Medicines() {
         </P>
       </View>
       <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 10 }}>
-        <P size={19} color={c.yellow} accessibilityRole="header">
+        <P size={clara ? 23 : 19} color={clara ? c.ink : c.yellow} accessibilityRole="header" style={{ flexShrink: 1 }}>
           {'MIS\nMEDICINAS'}
         </P>
         <Btn variant="yellow" pixel size={13} icon="plus" label="AGREGAR" onPress={() => router.push('/medicamento/nuevo')} />
@@ -82,10 +82,9 @@ function MedCard({ med, now, takenToday }: { med: Medication; now: Date; takenTo
             alignItems: 'center',
             justifyContent: 'center',
             backgroundColor: c.bg,
-            borderWidth: 3,
+            borderWidth: c.line(3), borderRadius: c.radius,
             borderColor: c.edge,
-            boxShadow: pressed ? 'none' : '0px 4px 0px #000000',
-            transform: [{ translateY: pressed ? 4 : 0 }],
+            ...c.sink(pressed, 4),
           })}
         >
           <PixelIcon name="pencil" color={c.yellow} size={22} />

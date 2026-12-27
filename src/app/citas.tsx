@@ -103,10 +103,9 @@ function ApptCard({ appt, now, past }: { appt: Appointment; now: Date; past?: bo
               alignItems: 'center',
               justifyContent: 'center',
               backgroundColor: c.bg,
-              borderWidth: 3,
+              borderWidth: c.line(3), borderRadius: c.radius,
               borderColor: c.edge,
-              boxShadow: pressed ? 'none' : '0px 4px 0px #000000',
-              transform: [{ translateY: pressed ? 4 : 0 }],
+              ...c.sink(pressed, 4),
             })}
           >
             <PixelIcon name="pencil" color={c.yellow} size={22} />
@@ -116,7 +115,7 @@ function ApptCard({ appt, now, past }: { appt: Appointment; now: Date; past?: bo
       {appt.doctor.trim() ? <Line icon="user" text={appt.doctor} /> : null}
       {appt.place.trim() ? <Line icon="pin" text={appt.place} /> : null}
       {appt.notes.trim() ? (
-        <View style={{ flexDirection: 'row', gap: 10, padding: 10, backgroundColor: c.bg, borderWidth: 3, borderColor: c.yellow }}>
+        <View style={{ flexDirection: 'row', gap: 10, padding: 10, backgroundColor: c.bg, borderWidth: c.line(3), borderRadius: c.radius, borderColor: c.yellow }}>
           <PixelIcon name="info" color={c.yellow} size={20} />
           <T weight="black" size={17} style={{ flex: 1 }}>
             {appt.notes}

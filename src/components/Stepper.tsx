@@ -4,7 +4,7 @@ import { Pressable, TextInput, View } from 'react-native';
 import { formatAmount, parseAmount, snapToStep } from '@/lib/quantity';
 
 import { PixelIcon } from './Pixel';
-import { FONT, useTheme } from './theme';
+import { useTheme } from './theme';
 import { T } from './ui';
 
 /** Botón cuadrado de − o + que se hunde al tocarlo. */
@@ -22,10 +22,9 @@ function StepButton({ plus, a11y, onPress }: { plus: boolean; a11y: string; onPr
         alignItems: 'center',
         justifyContent: 'center',
         backgroundColor: c.yellow,
-        borderWidth: 3,
+        borderWidth: c.line(3), borderRadius: c.radius,
         borderColor: c.edge,
-        boxShadow: pressed ? 'none' : '0px 4px 0px #000000',
-        transform: [{ translateY: pressed ? 4 : 0 }],
+        ...c.sink(pressed, 4),
       })}
     >
       <PixelIcon name={plus ? 'plus' : 'minus'} color={c.onYellow} size={20} />
@@ -57,7 +56,7 @@ export function NumberStepper({
   label: string;
   halves?: boolean;
 }) {
-  const { c, fs } = useTheme();
+  const { c, fs, font } = useTheme();
   const [text, setText] = useState<string | null>(null);
   const [note, setNote] = useState('');
   const fractional = step % 1 !== 0;
@@ -115,12 +114,12 @@ export function NumberStepper({
             width: 90,
             height: 54,
             textAlign: 'center',
-            fontFamily: FONT.pixel,
+            fontFamily: font.pixel,
             fontSize: fs(23),
-            color: c.onYellow,
-            backgroundColor: c.capWhite,
-            borderWidth: 3,
-            borderColor: text !== null ? c.yellow : c.edge,
+            color: c.onField,
+            backgroundColor: c.field,
+            borderWidth: c.line(3), borderRadius: c.radius,
+            borderColor: text !== null ? c.yellow : c.fieldEdge,
           }}
         />
         <StepButton plus a11y={`Más ${label}`} onPress={() => bump(1)} />

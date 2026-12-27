@@ -4,6 +4,7 @@ import { Platform, View } from 'react-native';
 import { InstallCard, ShareAppButton } from '@/components/InstallCard';
 import { PixelIcon } from '@/components/Pixel';
 import { showSnack } from '@/components/Snackbar';
+import { StyleCards } from '@/components/StyleCards';
 import { useTheme } from '@/components/theme';
 import { Btn, Header, P, Panel, Screen, T, Toggle } from '@/components/ui';
 import { ALARMS_SUPPORTED, requestPermission, scheduleTest } from '@/lib/notifications';
@@ -30,6 +31,10 @@ export default function SettingsScreen() {
   return (
     <Screen justify="flex-start" gap={22}>
       <Header title="AJUSTES" />
+
+      <Group title="DISEÑO">
+        <StyleCards selected={settings.style ?? 'arcade'} />
+      </Group>
 
       <Group title="VER MEJOR">
         <Toggle label="Letra grande" hint="Agranda todos los textos" value={settings.largeText} onChange={(v) => actions.updateSettings({ largeText: v })} />

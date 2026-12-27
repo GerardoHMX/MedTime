@@ -5,14 +5,15 @@ import { Animated, AppState, Easing, Linking, Platform, Pressable, View } from '
 import { NATIVE_DRIVER, useReducedMotion } from '@/components/motion';
 import { instructionPixel, PixelIcon, type PixelIconName } from '@/components/Pixel';
 import { showSnack } from '@/components/Snackbar';
+import { StyleCards } from '@/components/StyleCards';
 import { useTheme } from '@/components/theme';
 import { Btn, Capsule, MedIcon, P, Panel, Screen, T } from '@/components/ui';
 import { useNow } from '@/components/useNow';
-import { fromMinutes, minutesOfDay, toMinutes } from '@/lib/dates';
+import { capitalize, fromMinutes, longDate, minutesOfDay, toMinutes } from '@/lib/dates';
 import { ALARMS_SUPPORTED, canRingExactly, getPermission, requestExactAlarms, requestPermission, rescheduleAll } from '@/lib/notifications';
 import { amountLine, carriedOver, doseStatus, dosesOn, effectiveAt, needsRefill, withArchived } from '@/lib/schedule';
 import { points, POINTS_PER_DOSE, streak } from '@/lib/stats';
-import type { DoseStatus } from '@/lib/types';
+import type { Dose, DoseStatus } from '@/lib/types';
 import { actions, getData, useData } from '@/state/store';
 
 const DAYS = ['DOM', 'LUN', 'MAR', 'MIÉ', 'JUE', 'VIE', 'SÁB'];
@@ -21,10 +22,33 @@ const MONTHS = ['ENE', 'FEB', 'MAR', 'ABR', 'MAY', 'JUN', 'JUL', 'AGO', 'SEP', '
 /** Tiempo en que se ignora otro toque en los botones de la toma. */
 const DOUBLE_TAP_MS = 1500;
 
-export default function Home() {
+export default function Index() {
+  const { settings, meds } = useData();
+  return !settings.style && meds.length === 0 ? <FirstTime /> : <Home />;
+}
+
+/** Al abrir la app por primera vez: elegir cómo se ve. */
+function FirstTime() {
+  const { c } = useTheme();
+  return (
+    <Screen justify="center" gap={20}>
+      <View style={{ gap: 8 }}>
+        <T weight="black" size={32} accessibilityRole="header">
+          ¿Cómo te gusta más?
+        </T>
+        <T size={19} color={c.soft}>
+          Toca una. Después puedes cambiarla en Ajustes.
+        </T>
+      </View>
+      <StyleCards />
+    </Screen>
+  );
+}
+
+function Home() {
   const data = useData();
   const now = useNow();
-  const { c } = useTheme();
+  const { c, clara, scale } = useTheme();
   const [msg, setMsg] = useState<{ id: number; text: string } | null>(null);
   const [exact, setExact] = useState(true);
   const lastTap = useRef(0);
@@ -58,6 +82,9 @@ export default function Home() {
   const focusAt = focus ? fromMinutes(minutesOfDay(effectiveAt(focus.dose, data.snoozed))) : '';
   const allDone = today.length > 0 && !today.some((x) => !['taken', 'skipped'].includes(x.status));
 
+  const later = today.filter((x) => x.dose.key !== focus?.dose.key && !['taken', 'skipped', 'missed'].includes(x.status));
+  const done = today.filter((x) => x.status === 'taken');
+
   const low = data.meds.filter((m) => needsRefill(m, now));
 
   // Solo en la web: el widget de Lienzo Web aparece en Inicio y nunca con una toma pendiente.
@@ -82,26 +109,39 @@ export default function Home() {
   const take = (key: string, name: string) => {
     actions.markTaken(key);
     showSnack(`${name} registrada`, () => actions.undo(key));
-    setMsg({ id: Date.now(), text: `¡+${POINTS_PER_DOSE}! BIEN HECHO` });
+    if (!clara) setMsg({ id: Date.now(), text: `¡+${POINTS_PER_DOSE}! BIEN HECHO` });
   };
 
   return (
-    <Screen gap={16}>
+    <Screen gap={clara ? 20 : 16} justify={clara ? 'flex-start' : undefined}>
+      {clara ? (
+        <View>
+          <T weight="black" size={36} accessibilityRole="header">
+            Hoy
+          </T>
+          <T size={20} color={c.soft}>
+            {capitalize(longDate(now))}
+          </T>
+        </View>
+      ) : null}
+
       {/* Marcador */}
-      <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 10 }}>
-        <View style={{ gap: 8 }}>
-          <P size={13} color={c.muted}>
-            {`${DAYS[now.getDay()]} ${now.getDate()} ${MONTHS[now.getMonth()]}`}
-          </P>
-          <P size={26} color={c.yellow} accessibilityRole="header">
-            HOY
-          </P>
+      {clara ? null : (
+        <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 10 }}>
+          <View style={{ gap: 8 }}>
+            <P size={13} color={c.muted}>
+              {`${DAYS[now.getDay()]} ${now.getDate()} ${MONTHS[now.getMonth()]}`}
+            </P>
+            <P size={26} color={c.yellow} accessibilityRole="header">
+              HOY
+            </P>
+          </View>
+          <View style={{ flexDirection: 'row', gap: 8 }}>
+            <Score label="RACHA" value={String(streak(data, now))} icon="flame" a11y={`Racha: ${streak(data, now)} días seguidos`} />
+            <Score label="PUNTOS" value={String(points(data)).padStart(4, '0')} a11y={`${points(data)} puntos`} />
+          </View>
         </View>
-        <View style={{ flexDirection: 'row', gap: 8 }}>
-          <Score label="RACHA" value={String(streak(data, now))} icon="flame" a11y={`Racha: ${streak(data, now)} días seguidos`} />
-          <Score label="PUNTOS" value={String(points(data)).padStart(4, '0')} a11y={`${points(data)} puntos`} />
-        </View>
-      </View>
+      )}
 
       {ALARMS_SUPPORTED && permission !== 'granted' ? (
         <Btn
@@ -146,7 +186,7 @@ export default function Home() {
       )}
 
       {/* Frasco del día */}
-      <Jar items={today.map((x) => ({ key: x.dose.key, color: x.dose.med.color, status: x.status }))} taken={taken} />
+      {clara ? null : <Jar items={today.map((x) => ({ key: x.dose.key, color: x.dose.med.color, status: x.status }))} taken={taken} />}
 
       {/* Lo que toca ahora */}
       {data.meds.length === 0 ? (
@@ -160,23 +200,29 @@ export default function Home() {
           <Btn variant="green" icon="plus" label="Agregar medicina" onPress={() => router.push('/medicamento/nuevo')} style={{ alignSelf: 'stretch' }} />
         </Panel>
       ) : focus ? (
-        <Panel style={{ gap: 12 }} borderColor={overdue ? c.red : undefined}>
-          <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
-            <P size={12} color={overdue ? c.badText : c.muted}>
-              {overdue ? '¡TE FALTA!' : focus.status === 'snoozed' ? 'POSPUESTA' : 'SIGUIENTE'}
-            </P>
-            <P size={26} color={overdue ? c.red : c.yellow}>
-              {focusAt}
-            </P>
-          </View>
+        <Panel style={{ gap: 12 }} borderColor={(clara ? focus.status === 'late' : overdue) ? c.red : undefined}>
+          {clara ? (
+            <T weight="black" size={21} color={focus.status === 'late' ? c.badText : c.yellow}>
+              {focus.status === 'late' ? `Te falta la de las ${focusAt}` : overdue ? `Te toca a las ${focusAt}` : focus.status === 'snoozed' ? `Te aviso a las ${focusAt}` : `La siguiente es a las ${focusAt}`}
+            </T>
+          ) : (
+            <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
+              <P size={12} color={overdue ? c.badText : c.muted}>
+                {overdue ? '¡TE FALTA!' : focus.status === 'snoozed' ? 'POSPUESTA' : 'SIGUIENTE'}
+              </P>
+              <P size={26} color={overdue ? c.red : c.yellow}>
+                {focusAt}
+              </P>
+            </View>
+          )}
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 14 }}>
-            {focus.dose.med.photoUri ? (
+            {clara || focus.dose.med.photoUri ? (
               <MedIcon form={focus.dose.med.form} color={focus.dose.med.color} photoUri={focus.dose.med.photoUri} size={64} />
             ) : (
               <Capsule color={focus.dose.med.color} width={70} />
             )}
             <View style={{ flex: 1, gap: 2 }}>
-              <T weight="black" size={28} style={{ lineHeight: 32 }}>
+              <T weight="black" size={clara ? 34 : 28} style={clara ? undefined : { lineHeight: 32 }}>
                 {focus.dose.med.name}
               </T>
               <T weight="black" size={21} color={c.soft}>
@@ -195,13 +241,13 @@ export default function Home() {
           {focus.status === 'pending' ? (
             <Btn variant="dark" icon="check" label="Tomar antes de la hora" height={62} accessibilityLabel={`Ya tomé ${focus.dose.med.name}, antes de la hora`} onPress={() => once(() => take(focus.dose.key, focus.dose.med.name))} />
           ) : (
-            <Btn variant="green" pixel size={22} height={74} label="¡TOMAR!" accessibilityLabel={`Ya tomé ${focus.dose.med.name}`} onPress={() => once(() => take(focus.dose.key, focus.dose.med.name))} />
+            <Btn variant="green" pixel size={22} height={clara ? 84 : 74} icon={clara ? 'check' : undefined} label={clara ? 'Ya la tomé' : '¡TOMAR!'} accessibilityLabel={`Ya tomé ${focus.dose.med.name}`} onPress={() => once(() => take(focus.dose.key, focus.dose.med.name))} />
           )}
           <View style={{ flexDirection: 'row', gap: 10 }}>
             {focus.status === 'pending' ? null : (
               <Btn
                 variant="dark"
-                icon="clock"
+                icon={clara && scale > 1 ? undefined : 'clock'}
                 label="En 10 min"
                 size={17}
                 style={{ flex: 1 }}
@@ -227,13 +273,16 @@ export default function Home() {
       ) : (
         <Panel style={{ gap: 12, alignItems: 'center', paddingVertical: 28, backgroundColor: allDone ? c.green : c.panel }}>
           <P size={18} color={allDone ? c.onGreen : c.yellow} style={{ textAlign: 'center' }}>
-            {allDone ? '¡NIVEL COMPLETO!' : 'DÍA LIBRE'}
+            {allDone ? (clara ? 'LISTO POR HOY' : '¡NIVEL COMPLETO!') : 'DÍA LIBRE'}
           </P>
           <T weight="black" size={20} color={allDone ? c.onGreen : c.ink} style={{ textAlign: 'center' }}>
             {allDone ? 'Ya tomaste todo lo de hoy.' : 'Hoy no tienes tomas programadas.'}
           </T>
         </Panel>
       )}
+
+      {clara && later.length ? <DoseList title="Más tarde" items={later} /> : null}
+      {clara && done.length ? <DoseList title="Ya tomaste" items={done} /> : null}
 
       {low.length ? (
         <Btn
@@ -268,11 +317,40 @@ export default function Home() {
   );
 }
 
-/** Estado de las alarmas, siempre a la vista: es lo que más preocupa al cerrar la app. */
-function Notice({ icon, color, title, text }: { icon: PixelIconName; color: string; title: string; text: string }) {
+/** Diseño claro: las tomas del día en lista, en lugar del frasco. */
+function DoseList({ title, items }: { title: string; items: { dose: Dose; status: DoseStatus }[] }) {
   const { c } = useTheme();
   return (
-    <View accessible style={{ flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 10, paddingHorizontal: 14, backgroundColor: c.panel, borderWidth: 3, borderColor: c.edge }}>
+    <View>
+      <T weight="black" size={22} accessibilityRole="header" style={{ marginBottom: 8 }}>
+        {title}
+      </T>
+      {items.map(({ dose, status }) => (
+        <View key={dose.key} accessible style={{ flexDirection: 'row', alignItems: 'center', gap: 14, paddingVertical: 12, borderTopWidth: 2, borderColor: c.edge }}>
+          <T weight="black" size={24}>
+            {dose.time}
+          </T>
+          <View style={{ flex: 1 }}>
+            <T weight="black" size={21}>
+              {dose.med.name}
+            </T>
+            <T size={18} color={c.soft}>
+              {amountLine(dose.med)}
+            </T>
+          </View>
+          {status === 'taken' ? <PixelIcon name="check" color={c.okText} size={26} /> : null}
+        </View>
+      ))}
+    </View>
+  );
+}
+
+/** Estado de las alarmas, siempre a la vista: es lo que más preocupa al cerrar la app. */
+function Notice({ icon, color, title, text }: { icon: PixelIconName; color: string; title: string; text: string }) {
+  const { c, clara } = useTheme();
+  const box = clara ? undefined : { paddingVertical: 10, paddingHorizontal: 14, backgroundColor: c.panel, borderWidth: 3, borderColor: c.edge };
+  return (
+    <View accessible style={[{ flexDirection: 'row', alignItems: 'center', gap: 12 }, box]}>
       <PixelIcon name={icon} color={color} size={24} />
       <View style={{ flex: 1 }}>
         <T weight="black" size={18} color={color}>
@@ -295,7 +373,7 @@ function Score({ label, value, icon, a11y }: { label: string; value: string; ico
     <View
       accessible
       accessibilityLabel={a11y}
-      style={{ alignItems: 'center', gap: 6, paddingVertical: 8, paddingHorizontal: 10, backgroundColor: c.panel, borderWidth: 3, borderColor: c.edge, boxShadow: '4px 4px 0px #000000' }}
+      style={{ alignItems: 'center', gap: 6, paddingVertical: 8, paddingHorizontal: 10, backgroundColor: c.panel, borderWidth: c.line(3), borderRadius: c.radius, borderColor: c.edge, boxShadow: c.shadow(4) }}
     >
       <P size={10} color={c.muted}>
         {label}
@@ -315,14 +393,14 @@ function Jar({ items, taken }: { items: { key: string; color: string; status: Do
   const { c } = useTheme();
   return (
     <View accessible accessibilityLabel={`Frasco del día: ${taken} de ${items.length} tomas`} style={{ alignItems: 'center' }}>
-      <View style={{ width: '74%', height: 24, backgroundColor: c.red, borderWidth: 4, borderColor: c.edge }} />
+      <View style={{ width: '74%', height: 24, backgroundColor: c.red, borderWidth: c.line(4), borderRadius: c.radius, borderColor: c.edge }} />
       <View style={{ width: '60%', height: 10, backgroundColor: c.muted, borderLeftWidth: 4, borderRightWidth: 4, borderColor: c.edge }} />
       <View
         style={{
           width: '100%',
           minHeight: 140,
           backgroundColor: 'rgba(159,180,255,0.14)',
-          borderWidth: 4,
+          borderWidth: c.line(4), borderRadius: c.radius,
           borderColor: c.edge,
           padding: 6,
         }}
@@ -330,7 +408,7 @@ function Jar({ items, taken }: { items: { key: string; color: string; status: Do
         <View
           style={{
             flex: 1,
-            borderWidth: 4,
+            borderWidth: c.line(4), borderRadius: c.radius,
             borderColor: c.muted,
             padding: 12,
             flexDirection: 'row',
@@ -345,7 +423,7 @@ function Jar({ items, taken }: { items: { key: string; color: string; status: Do
           ))}
         </View>
       </View>
-      <View style={{ marginTop: -16, paddingHorizontal: 12, paddingVertical: 6, backgroundColor: c.yellow, borderWidth: 3, borderColor: c.edge }}>
+      <View style={{ marginTop: -16, paddingHorizontal: 12, paddingVertical: 6, backgroundColor: c.yellow, borderWidth: c.line(3), borderRadius: c.radius, borderColor: c.edge }}>
         <P size={14} color={c.onYellow}>
           {`${taken} / ${items.length}`}
         </P>
@@ -380,7 +458,7 @@ function JarCapsule({ color, status }: { color: string; status: DoseStatus }) {
 function Condition({ text }: { text: string }) {
   const { c } = useTheme();
   return (
-    <View style={{ alignSelf: 'flex-start', flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 8, paddingHorizontal: 14, backgroundColor: c.bg, borderWidth: 3, borderColor: c.yellow }}>
+    <View style={{ alignSelf: 'flex-start', flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 8, paddingHorizontal: 14, backgroundColor: c.bg, borderWidth: c.line(3), borderRadius: c.radius, borderColor: c.yellow }}>
       <PixelIcon name={instructionPixel(text)} color={c.yellow} size={22} />
       <T weight="black" size={20}>
         {text}
@@ -390,6 +468,8 @@ function Condition({ text }: { text: string }) {
 }
 
 function MenuButton({ label, icon, bg, fg, to }: { label: string; icon: PixelIconName; bg: string; fg: string; to: Href }) {
+  const { c, clara, scale } = useTheme();
+  const color = clara ? c.bg : fg;
   return (
     <Pressable
       accessibilityRole="button"
@@ -402,15 +482,14 @@ function MenuButton({ label, icon, bg, fg, to }: { label: string; icon: PixelIco
         alignItems: 'center',
         justifyContent: 'center',
         gap: 10,
-        backgroundColor: bg,
-        borderWidth: 3,
-        borderColor: '#000',
-        boxShadow: pressed ? 'none' : '0px 5px 0px #000000',
-        transform: [{ translateY: pressed ? 5 : 0 }],
+        backgroundColor: clara ? c.ink : bg,
+        borderWidth: c.line(3), borderRadius: c.radius,
+        borderColor: clara ? c.ink : '#000',
+        ...c.sink(pressed, 5),
       })}
     >
-      <PixelIcon name={icon} color={fg} size={26} />
-      <T weight="black" size={18} color={fg}>
+      <PixelIcon name={icon} color={color} size={clara ? 22 : 26} />
+      <T weight="black" size={clara && scale === 1 ? 20 : clara ? 17 : 18} color={color}>
         {label}
       </T>
     </Pressable>
@@ -429,7 +508,7 @@ function Pop({ text }: { text: string }) {
     <View pointerEvents="none" style={{ position: 'absolute', top: 210, left: 0, right: 0, alignItems: 'center' }}>
       <Animated.View
         accessibilityLiveRegion="polite"
-        style={{ transform: [{ scale: s }], paddingVertical: 10, paddingHorizontal: 16, backgroundColor: c.yellow, borderWidth: 3, borderColor: c.edge, boxShadow: '4px 4px 0px #000000' }}
+        style={{ transform: [{ scale: s }], paddingVertical: 10, paddingHorizontal: 16, backgroundColor: c.yellow, borderWidth: c.line(3), borderRadius: c.radius, borderColor: c.edge, boxShadow: c.shadow(4) }}
       >
         <P size={15} color={c.onYellow}>
           {text}

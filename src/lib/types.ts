@@ -117,6 +117,8 @@ export type DoseStatus =
   | 'future';
 
 export interface Settings {
+  /** Diseño de la app. Sin elegir todavía: se pregunta al abrirla por primera vez. */
+  style?: 'arcade' | 'clara';
   largeText: boolean;
   /** Negro, blanco y amarillo para baja visión. */
   highContrast: boolean;

@@ -8,7 +8,7 @@ import Svg, { Defs, Path, Pattern, Rect } from 'react-native-svg';
 import type { MedForm } from '@/lib/types';
 
 import { FormIcon, PixelIcon, type PixelIconName } from './Pixel';
-import { FONT, type Palette, useTheme } from './theme';
+import { type Palette, useTheme } from './theme';
 
 const tap = () => {
   if (Platform.OS !== 'web') Haptics.selectionAsync().catch(() => {});
@@ -16,7 +16,7 @@ const tap = () => {
 
 /* ---------- Texto ---------- */
 
-/** Texto principal (Nunito redonda y gruesa). */
+/** Texto principal (Nunito gruesa en arcade, Atkinson en clara, donde nada baja de 16). */
 export function T({
   size = 18,
   weight = 'bold',
@@ -24,23 +24,36 @@ export function T({
   style,
   ...rest
 }: TextProps & { size?: number; weight?: 'regular' | 'bold' | 'black'; color?: string }) {
-  const { c, fs } = useTheme();
+  const { c, fs, font, clara } = useTheme();
+  const px = fs(clara && size >= 14 ? Math.max(16, size) : size);
   return (
     <Text
       {...rest}
-      style={[{ fontFamily: FONT[weight], fontSize: fs(size), lineHeight: Math.round(fs(size) * 1.25), color: color ?? c.ink }, style]}
+      style={[{ fontFamily: font[weight], fontSize: px, lineHeight: Math.round(px * 1.25), color: color ?? c.ink }, style]}
     />
   );
 }
 
+/** «MIS\nMEDICINAS» -> «Mis medicinas»: en clara los títulos no van en mayúsculas. */
+const sentence = (text: string) =>
+  text
+    .replace(/\n/g, ' ')
+    .toLowerCase()
+    .replace(/^[^a-záéíóúñü\d]*[a-záéíóúñü]/, (x) => x.toUpperCase());
+
 /**
  * Texto pixelado: solo para títulos, horas y cifras. Silkscreen dibuja las
  * letras algo más pequeñas que otras fuentes, así que se escala un 30 %.
+ * En clara es un título normal, en negrita.
  */
-export function P({ size = 14, color, style, ...rest }: TextProps & { size?: number; color?: string }) {
-  const { c, fs } = useTheme();
-  const px = Math.round(fs(size) * 1.3);
-  return <Text {...rest} style={[{ fontFamily: FONT.pixel, fontSize: px, lineHeight: Math.round(px * 1.2), color: color ?? c.ink }, style]} />;
+export function P({ size = 14, color, style, children, ...rest }: TextProps & { size?: number; color?: string }) {
+  const { c, fs, font, clara } = useTheme();
+  const px = Math.round(fs(clara ? Math.max(12.5, size) : size) * 1.3);
+  return (
+    <Text {...rest} style={[{ fontFamily: font.pixel, fontSize: px, lineHeight: Math.round(px * 1.2), color: color ?? c.ink }, style]}>
+      {clara && typeof children === 'string' ? sentence(children) : children}
+    </Text>
+  );
 }
 
 /* ---------- Pantalla ---------- */
@@ -119,14 +132,14 @@ export function Back({ label = 'Volver', to }: { label?: string; to?: '/' }) {
 
 /** Encabezado: volver a la izquierda, título pixelado a la derecha. */
 export function Header({ title, back = 'Inicio', right }: { title: string; back?: string; right?: ReactNode }) {
-  const { c } = useTheme();
+  const { c, clara } = useTheme();
   return (
     <View style={{ gap: 6 }}>
       <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
         <Back label={back} />
         {right}
       </View>
-      <P size={20} color={c.yellow} accessibilityRole="header">
+      <P size={clara ? 25 : 20} color={clara ? c.ink : c.yellow} accessibilityRole="header">
         {title}
       </P>
     </View>
@@ -140,7 +153,7 @@ export function Panel({ children, style, borderColor }: { children: ReactNode; s
   return (
     <View
       style={[
-        { backgroundColor: c.panel, borderWidth: 4, borderColor: borderColor ?? c.edge, padding: 14, boxShadow: '6px 6px 0px #000000' },
+        { backgroundColor: c.panel, borderWidth: c.line(4), borderRadius: c.radius, borderColor: borderColor ?? c.edge, padding: 14, boxShadow: c.shadow(6) },
         style,
       ]}
     >
@@ -177,7 +190,7 @@ export function Btn({
   disabled?: boolean;
   accessibilityLabel?: string;
 }) {
-  const { c } = useTheme();
+  const { c, clara } = useTheme();
   const colors: Record<Variant, [string, string]> = {
     yellow: [c.yellow, c.onYellow],
     green: [c.green, c.onGreen],
@@ -186,7 +199,9 @@ export function Btn({
     panel: [c.panel, c.ink],
     dark: [c.bg, c.ink],
   };
-  const [bg, fg] = colors[variant];
+  // En clara hay tres botones: el principal (azul), el que borra (rojo) y los demás (contorno).
+  const main = variant === 'yellow' || variant === 'green' || variant === 'blue';
+  const [bg, fg] = !clara ? colors[variant] : main ? colors.yellow : variant === 'red' ? colors.red : [c.bg, c.yellow];
   const drop = height >= 70 ? 7 : 5;
   return (
     <Pressable
@@ -207,11 +222,10 @@ export function Btn({
           gap: 10,
           paddingHorizontal: 14,
           backgroundColor: bg,
-          borderWidth: height >= 70 ? 4 : 3,
-          borderColor: c.edge,
+          borderWidth: c.line(height >= 70 ? 4 : 3), borderRadius: c.radius,
+          borderColor: clara ? fg === c.yellow ? c.yellow : bg : c.edge,
           opacity: disabled ? 0.45 : 1,
-          boxShadow: pressed ? 'none' : `0px ${drop}px 0px #000000`,
-          transform: [{ translateY: pressed ? drop : 0 }],
+          ...c.sink(pressed, drop),
         },
         style,
       ]}
@@ -270,13 +284,12 @@ export function Choice({
           justifyContent: 'center',
           gap: art ? 6 : 8,
           backgroundColor: selected ? (hc ? c.selected : c.selected) : c.panel,
-          borderWidth: 3,
+          borderWidth: c.line(3), borderRadius: c.radius,
           borderColor: c.edge,
           outlineWidth: selected ? 4 : 0,
           outlineColor: c.yellow,
           outlineStyle: 'solid',
-          boxShadow: pressed ? 'none' : '0px 4px 0px #000000',
-          transform: [{ translateY: pressed ? 4 : 0 }],
+          ...c.sink(pressed, 4),
         },
         style,
       ]}
@@ -292,7 +305,7 @@ export function Choice({
 
 /** Interruptor arcade NO / SÍ, en una fila con su explicación. */
 export function Toggle({ label, hint, value, onChange }: { label: string; hint: string; value: boolean; onChange: (v: boolean) => void }) {
-  const { c } = useTheme();
+  const { c, clara } = useTheme();
   return (
     <Pressable
       accessibilityRole="switch"
@@ -309,10 +322,9 @@ export function Toggle({ label, hint, value, onChange }: { label: string; hint: 
         gap: 12,
         padding: 12,
         backgroundColor: c.panel,
-        borderWidth: 3,
+        borderWidth: c.line(3), borderRadius: c.radius,
         borderColor: c.edge,
-        boxShadow: pressed ? 'none' : '0px 4px 0px #000000',
-        transform: [{ translateY: pressed ? 4 : 0 }],
+        ...c.sink(pressed, 4),
       })}
     >
       <View style={{ flex: 1, gap: 2 }}>
@@ -323,9 +335,9 @@ export function Toggle({ label, hint, value, onChange }: { label: string; hint: 
           {hint}
         </T>
       </View>
-      <View style={{ width: 80, height: 38, flexDirection: 'row', borderWidth: 3, borderColor: c.edge, backgroundColor: c.deep }}>
-        <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', backgroundColor: value ? c.deep : c.red }}>
-          <P size={10} color={value ? c.faint : c.onRed}>
+      <View style={{ width: 80, height: 38, overflow: 'hidden', flexDirection: 'row', borderWidth: c.line(3), borderRadius: c.radius, borderColor: c.edge, backgroundColor: c.deep }}>
+        <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', backgroundColor: value ? c.deep : clara ? c.muted : c.red }}>
+          <P size={10} color={value ? c.faint : clara ? c.bg : c.onRed}>
             NO
           </P>
         </View>
@@ -364,9 +376,9 @@ export function Capsule({
           width,
           height: h,
           borderRadius: h / 2,
-          borderWidth: 3,
+          borderWidth: c.line(3),
           borderStyle: 'dashed',
-          borderColor: dashColor ?? 'rgba(255,255,255,0.4)',
+          borderColor: dashColor ?? (c.light ? c.faint : 'rgba(255,255,255,0.4)'),
           transform: [{ rotate: `${rotate}deg` }],
         }}
       />
@@ -378,8 +390,8 @@ export function Capsule({
         width,
         height: h,
         borderRadius: h / 2,
-        borderWidth: 3,
-        borderColor: '#000',
+        borderWidth: c.line(3),
+        borderColor: c.light ? c.ink : '#000',
         overflow: 'hidden',
         flexDirection: 'row',
         transform: [{ rotate: `${rotate}deg` }],
@@ -397,7 +409,7 @@ export function MedIcon({ form, color, photoUri, size = 56 }: { form: MedForm; c
   return (
     <View
       accessible={false}
-      style={{ width: size, height: size, alignItems: 'center', justifyContent: 'center', backgroundColor: c.bg, borderWidth: 3, borderColor: c.edge }}
+      style={{ width: size, height: size, overflow: 'hidden', alignItems: 'center', justifyContent: 'center', backgroundColor: c.bg, borderWidth: c.line(3), borderRadius: c.radius, borderColor: c.edge }}
     >
       {photoUri ? (
         <Image source={{ uri: photoUri }} style={{ width: size - 6, height: size - 6 }} />
@@ -413,7 +425,7 @@ export function SegBar({ value, color, label }: { value: number; color: string; 
   const { c } = useTheme();
   const filled = Math.max(value > 0 ? 1 : 0, Math.round(Math.min(1, value) * 10));
   return (
-    <View accessible accessibilityLabel={label} style={{ flex: 1, flexDirection: 'row', gap: 3, padding: 3, backgroundColor: '#000' }}>
+    <View accessible accessibilityLabel={label} style={{ flex: 1, flexDirection: 'row', gap: 3, padding: 3, borderRadius: c.radius / 4, backgroundColor: c.barBg }}>
       {Array.from({ length: 10 }, (_, i) => (
         <View key={i} style={{ flex: 1, height: 14, backgroundColor: i < filled ? color : c.panel2 }} />
       ))}
@@ -425,7 +437,7 @@ export function SegBar({ value, color, label }: { value: number; color: string; 
 export function Tag({ text, color, bg, pixel = true }: { text: string; color?: string; bg?: string; pixel?: boolean }) {
   const { c } = useTheme();
   return (
-    <View style={{ paddingHorizontal: 8, paddingVertical: 5, backgroundColor: bg ?? c.bg, borderWidth: 2, borderColor: color ?? c.muted }}>
+    <View style={{ paddingHorizontal: 8, paddingVertical: 5, backgroundColor: bg ?? c.bg, borderWidth: c.line(2), borderRadius: c.radius, borderColor: color ?? c.muted }}>
       {pixel ? (
         <P size={12} color={c.ink}>
           {text}

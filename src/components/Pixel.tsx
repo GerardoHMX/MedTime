@@ -1,6 +1,9 @@
-import Svg, { Path } from 'react-native-svg';
+import type { ReactNode } from 'react';
+import Svg, { Circle, G, Path, Rect } from 'react-native-svg';
 
 import type { MedForm } from '@/lib/types';
+
+import { useTheme } from './theme';
 
 /** Íconos pixel art de un solo color (cuadrícula de 9×9). Siempre van junto a un texto. */
 const ICONS = {
@@ -36,7 +39,48 @@ const ICONS = {
 
 export type PixelIconName = keyof typeof ICONS;
 
+/** Los mismos íconos en línea redondeada (24×24) para el diseño claro. */
+const LINE_ICONS: Record<PixelIconName, string> = {
+  back: 'M20 12H4M11 5l-7 7 7 7',
+  next: 'M4 12h16M13 5l7 7-7 7',
+  pencil: 'M4 20l1-5L16 4l4 4L9 19zM13 7l4 4',
+  plus: 'M12 4v16M4 12h16',
+  minus: 'M4 12h16',
+  check: 'M4 12.5l5.5 5.5L20 7',
+  cross: 'M5 5l14 14M19 5L5 19',
+  pill: 'M8 3h8v4H8zM6 7h12v14H6zM12 11v6M9 14h6',
+  calendar: 'M4 6h16v14H4zM4 10h16M8 3v4M16 3v4',
+  gear: 'M4 7h9M19 7h1M4 17h1M11 17h9M16 4a3 3 0 1 0 0 6a3 3 0 1 0 0-6zM8 14a3 3 0 1 0 0 6a3 3 0 1 0 0-6z',
+  bell: 'M6 16V11a6 6 0 0 1 12 0v5l2 2H4zM10 21h4',
+  flame: 'M12 3c1 4 6 6 6 11a6 6 0 0 1-12 0c0-3 2-4 3-6 1 1 2 2 2 3 1-2 2-5 1-8z',
+  speaker: 'M4 9h4l5-4v14l-5-4H4zM16.5 9a4 4 0 0 1 0 6M19 6a8 8 0 0 1 0 12',
+  clock: 'M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18zM12 7v5l3.5 2',
+  camera: 'M3 7h4l2-3h6l2 3h4v13H3zM12 9.5a3.5 3.5 0 1 0 0 7a3.5 3.5 0 1 0 0-7z',
+  image: 'M3 4h18v16H3zM3 16l5-5 4 4 3-3 6 6M15.5 8.5h.01',
+  trash: 'M4 7h16M9 7V4h6v3M6 7l1 14h10l1-14M10 11v6M14 11v6',
+  user: 'M12 3a4.5 4.5 0 1 0 0 9a4.5 4.5 0 1 0 0-9zM4 21c0-4 3-6 8-6s8 2 8 6',
+  pin: 'M12 21c5-5 7-8 7-11a7 7 0 0 0-14 0c0 3 2 6 7 11zM12 7.5a2.5 2.5 0 1 0 0 5a2.5 2.5 0 1 0 0-5z',
+  info: 'M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18zM12 11v6M12 7.5h.01',
+  food: 'M7 3v18M4 3v5a3 3 0 0 0 6 0V3M17 21V3c-3 1-4 4-4 7v3h4',
+  moon: 'M20 14A8.5 8.5 0 0 1 10 4a8.5 8.5 0 1 0 10 10z',
+  drop: 'M12 3c4 5 6 8 6 11a6 6 0 0 1-12 0c0-3 2-6 6-11z',
+  upload: 'M12 15V4M7 9l5-5 5 5M4 15v5h16v-5',
+  download: 'M12 4v11M7 10l5 5 5-5M4 15v5h16v-5',
+  share: 'M12 15V3M8 7l4-4 4 4M7 11H5v10h14V11h-2',
+  eye: 'M2 12c3-5 6-7 10-7s7 2 10 7c-3 5-6 7-10 7s-7-2-10-7zM12 9a3 3 0 1 0 0 6a3 3 0 1 0 0-6z',
+  textSize: 'M2 20L8 5l6 15M4.5 14h7M15 20l3.5-9 3.5 9M16 17h5',
+};
+
 export function PixelIcon({ name, color, size = 22 }: { name: PixelIconName; color: string; size?: number }) {
+  const { clara } = useTheme();
+  if (clara) {
+    const px = Math.round(size * 1.2);
+    return (
+      <Svg width={px} height={px} viewBox="0 0 24 24">
+        <Path d={LINE_ICONS[name]} fill="none" stroke={color} strokeWidth={2.4} strokeLinecap="round" strokeLinejoin="round" />
+      </Svg>
+    );
+  }
   return (
     <Svg width={size} height={size} viewBox="0 0 9 9">
       <Path d={ICONS[name]} fill={color} />
@@ -141,7 +185,70 @@ export const FORM_COLORS: Record<MedForm, string> = {
   Crema: '#FFD23F',
 };
 
+/** Dibujo liso de cada presentación (32×32) para el diseño claro. */
+function smoothForm(form: MedForm, color: string): ReactNode {
+  switch (form) {
+    case 'Tableta':
+      return (
+        <>
+          <Circle cx={16} cy={16} r={12} fill={color} />
+          <Path d="M8 16h16" />
+        </>
+      );
+    case 'Jarabe':
+      return (
+        <>
+          <Rect x={11} y={2.5} width={10} height={5} rx={1.5} fill="#FFFFFF" />
+          <Path d="M12 7.5h8v3l4 3.5v13.5a2 2 0 0 1-2 2H10a2 2 0 0 1-2-2V14l4-3.5z" fill={color} />
+          <Rect x={11} y={17} width={10} height={7} fill="#FFFFFF" />
+        </>
+      );
+    case 'Gotas':
+      return <Path d="M16 3c6.5 8 9.5 12.5 9.5 17a9.5 9.5 0 0 1-19 0C6.5 15.5 9.5 11 16 3z" fill={color} />;
+    case 'Inyección':
+      return (
+        <G transform="rotate(45 16 16)">
+          <Path d="M16 24v7M16 1v7M12 1h8" fill="none" />
+          <Rect x={11.5} y={7} width={9} height={17} rx={1.5} fill="#FFFFFF" />
+          <Rect x={11.5} y={14} width={9} height={10} rx={1.5} fill={color} />
+        </G>
+      );
+    case 'Inhalador':
+      return (
+        <>
+          <Rect x={9} y={2.5} width={9} height={11} rx={2} fill="#FFFFFF" />
+          <Path d="M7 11h13l1.5 9H28v8.5H7z" fill={color} />
+        </>
+      );
+    case 'Crema':
+      return (
+        <>
+          <Rect x={11} y={24} width={10} height={5.5} rx={1.5} fill="#FFFFFF" />
+          <Path d="M7 3h18l-3 21H10z" fill={color} />
+          <Path d="M7 6.5h18" />
+        </>
+      );
+    default:
+      return (
+        <G transform="rotate(-35 16 16)">
+          <Rect x={3} y={10} width={26} height={12} rx={6} fill="#FFFFFF" />
+          <Path d="M9 10h7v12H9a6 6 0 0 1 0-12z" fill={color} />
+        </G>
+      );
+  }
+}
+
 export function FormIcon({ form, color, size = 40 }: { form: MedForm; color: string; size?: number }) {
+  const { c, clara } = useTheme();
+  if (clara) {
+    return (
+      <Svg width={size} height={size} viewBox="0 0 32 32">
+        <G stroke={c.light ? c.ink : '#000000'} strokeWidth={1.6} strokeLinejoin="round" strokeLinecap="round">
+          {smoothForm(form, color)}
+        </G>
+      </Svg>
+    );
+  }
   const layers = FORM_LAYERS[form] ?? FORM_LAYERS.Cápsula;
   return (
     <Svg width={size} height={size} viewBox="0 0 16 16">

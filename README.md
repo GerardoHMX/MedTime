@@ -2,7 +2,7 @@
 
 ![MedTime: app para recordar tomar tus medicinas a tiempo, con diseño arcade](docs/portada.png)
 
-**MedTime** te recuerda tomar tus medicamentos a tiempo. Tiene un diseño de videojuego retro de cápsulas, colorido y fácil de entender a cualquier edad. Funciona en **iPhone, Android y web** con un solo código.
+**MedTime** te recuerda tomar tus medicamentos a tiempo. Tiene dos diseños: **Clara**, con fondo blanco y letra fácil de leer, y **Arcade**, un videojuego retro de cápsulas con puntos y racha. Se elige al abrirla por primera vez y se cambia en Ajustes. Funciona en **iPhone, Android y web** con un solo código.
 
 **▶ Úsala ahora desde el navegador:** https://gerardohmx.github.io/MedTime/
 
@@ -173,7 +173,7 @@ src/
     calendario.tsx       Mi calendario
     citas.tsx · cita/[id].tsx  Citas y estudios
     ajustes.tsx          Ajustes
-  components/          Diseño arcade: theme, ui, Pixel (íconos), Stepper, DateBlock…
+  components/          Diseños Clara y Arcade: theme, ui, StyleCards, Pixel (íconos), Stepper, DateBlock…
   lib/                 Lógica con pruebas: schedule, stats, plan, appointments, quantity, backup…
   state/               Datos de la app y respaldo
 design/propuesta-arcade/  Propuesta de diseño original (referencia)

@@ -7,7 +7,7 @@ import { FadeIn } from '@/components/FadeIn';
 import { FORM_COLORS, FormIcon, instructionPixel, PixelIcon } from '@/components/Pixel';
 import { showSnack } from '@/components/Snackbar';
 import { NumberStepper } from '@/components/Stepper';
-import { FONT, MED_COLORS, useTheme } from '@/components/theme';
+import { MED_COLORS, useTheme } from '@/components/theme';
 import { Back, Btn, Choice, MedIcon, P, Panel, Screen, T, Tag } from '@/components/ui';
 import { addDays, capitalize, dateKey, parseDateKey, shortDate, WEEKDAY_NAMES, WEEKDAY_SHORT } from '@/lib/dates';
 import { deletePhoto, pickPhoto } from '@/lib/files';
@@ -63,7 +63,7 @@ export default function MedicineWizard() {
   const [error, setError] = useState('');
   const [extraNote, setExtraNote] = useState('');
   const [confirmDelete, setConfirmDelete] = useState(false);
-  const { c, fs } = useTheme();
+  const { c, fs, font, clara } = useTheme();
   const set = (patch: Partial<Medication>) => {
     setError('');
     setM((prev) => ({ ...prev, ...patch }));
@@ -81,12 +81,12 @@ export default function MedicineWizard() {
   const input = {
     height: 60,
     paddingHorizontal: 16,
-    fontFamily: FONT.black,
+    fontFamily: font.black,
     fontSize: fs(21),
-    color: c.onYellow,
-    backgroundColor: c.capWhite,
-    borderWidth: 4,
-    borderColor: c.edge,
+    color: c.onField,
+    backgroundColor: c.field,
+    borderWidth: c.line(4), borderRadius: c.radius,
+    borderColor: c.fieldEdge,
   };
 
   const go = (to: number) => {
@@ -124,7 +124,7 @@ export default function MedicineWizard() {
       <View style={{ flexDirection: 'row', gap: 10 }}>
         {step > 0 ? <Btn label="Atrás" icon="back" height={62} onPress={() => go(step - 1)} /> : null}
         <Btn
-          variant={last ? 'green' : 'yellow'}
+          variant={last ? 'green' : clara && existing ? 'panel' : 'yellow'}
           pixel
           size={16}
           height={62}
@@ -149,7 +149,7 @@ export default function MedicineWizard() {
               accessibilityLabel={`Ir al paso ${i + 1}`}
               onPress={() => (existing || i < step ? go(i) : undefined)}
               hitSlop={6}
-              style={{ width: 18, height: 14, backgroundColor: i <= step ? c.yellow : c.panel2, borderWidth: 2, borderColor: c.edge }}
+              style={{ width: 18, height: 14, backgroundColor: i <= step ? c.yellow : c.panel2, borderWidth: c.line(2), borderRadius: c.radius, borderColor: c.edge }}
             />
           ))}
         </View>
@@ -179,7 +179,7 @@ export default function MedicineWizard() {
         {step === 0 ? (
           <>
             <Field label="Nombre">
-              <TextInput value={m.name} onChangeText={(name) => set({ name })} placeholder="Ej. Amoxicilina" placeholderTextColor="#8C93C4" accessibilityLabel="Nombre de la medicina" autoCapitalize="words" style={input} />
+              <TextInput value={m.name} onChangeText={(name) => set({ name })} placeholder="Ej. Amoxicilina" placeholderTextColor={c.placeholder} accessibilityLabel="Nombre de la medicina" autoCapitalize="words" style={input} />
               {suggestions.length ? (
                 <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
                   {suggestions.map((s) => (
@@ -189,7 +189,7 @@ export default function MedicineWizard() {
               ) : null}
             </Field>
             <Field label="Dosis" hint="Como dice la caja o la receta">
-              <TextInput value={m.dose} onChangeText={(dose) => set({ dose })} placeholder="Ej. 500 mg" placeholderTextColor="#8C93C4" accessibilityLabel="Dosis" style={input} />
+              <TextInput value={m.dose} onChangeText={(dose) => set({ dose })} placeholder="Ej. 500 mg" placeholderTextColor={c.placeholder} accessibilityLabel="Dosis" style={input} />
             </Field>
             <Field label="¿Cómo es?">
               <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 10 }}>
@@ -216,7 +216,7 @@ export default function MedicineWizard() {
                     accessibilityState={{ selected: m.color === col.hex }}
                     accessibilityLabel={col.name}
                     onPress={() => set({ color: col.hex })}
-                    style={{ width: 44, height: 44, backgroundColor: col.hex, borderWidth: 3, borderColor: '#000', outlineWidth: m.color === col.hex ? 4 : 0, outlineColor: c.yellow, outlineStyle: 'solid', outlineOffset: 3 }}
+                    style={{ width: 44, height: 44, backgroundColor: col.hex, borderWidth: c.line(3), borderRadius: c.radius, borderColor: '#000', outlineWidth: m.color === col.hex ? 4 : 0, outlineColor: c.yellow, outlineStyle: 'solid', outlineOffset: 3 }}
                   />
                 ))}
               </View>
@@ -238,13 +238,12 @@ export default function MedicineWizard() {
                     padding: 14,
                     gap: 2,
                     backgroundColor: m.mode === x.mode ? c.selected : c.panel,
-                    borderWidth: 3,
+                    borderWidth: c.line(3), borderRadius: c.radius,
                     borderColor: c.edge,
                     outlineWidth: m.mode === x.mode ? 4 : 0,
                     outlineColor: c.yellow,
                     outlineStyle: 'solid',
-                    boxShadow: pressed ? 'none' : '0px 4px 0px #000000',
-                    transform: [{ translateY: pressed ? 4 : 0 }],
+                    ...c.sink(pressed, 4),
                   })}
                 >
                   <T weight="black" size={19} color={m.mode === x.mode ? c.yellow : c.ink}>
@@ -343,7 +342,7 @@ export default function MedicineWizard() {
                     <Choice key={n} label={n} icon="cross" selected onPress={() => set({ instructions: m.instructions.filter((x) => x !== n) })} />
                   ))}
               </View>
-              <TextInput value={extraNote} onChangeText={setExtraNote} placeholder="Otra indicación (opcional)" placeholderTextColor="#8C93C4" accessibilityLabel="Otra indicación" style={input} />
+              <TextInput value={extraNote} onChangeText={setExtraNote} placeholder="Otra indicación (opcional)" placeholderTextColor={c.placeholder} accessibilityLabel="Otra indicación" style={input} />
             </Field>
             <Field label="Foto de la caja" hint="Opcional. Ayuda a no confundir medicinas parecidas.">
               <PhotoPicker medId={m.id} uri={m.photoUri} onChange={(photoUri) => set({ photoUri })} />
@@ -352,7 +351,7 @@ export default function MedicineWizard() {
               <NumberStepper label="Reserva" value={m.stock} max={9999} step={m.form === 'Jarabe' ? 5 : 1} halves={rule.halves} unit={stockUnit(m.form)} onChange={(stock) => set({ stock })} />
             </Field>
             <Field label="Médico que la recetó" hint="Opcional">
-              <TextInput value={m.doctor} onChangeText={(doctor) => set({ doctor })} placeholder="Ej. Dra. Pérez" placeholderTextColor="#8C93C4" accessibilityLabel="Médico que la recetó" style={input} />
+              <TextInput value={m.doctor} onChangeText={(doctor) => set({ doctor })} placeholder="Ej. Dra. Pérez" placeholderTextColor={c.placeholder} accessibilityLabel="Médico que la recetó" style={input} />
             </Field>
             <Summary med={m} start={start} />
             {existing ? (
@@ -385,7 +384,7 @@ export default function MedicineWizard() {
         ) : null}
 
         {error ? (
-          <View accessibilityLiveRegion="assertive" style={{ flexDirection: 'row', gap: 10, alignItems: 'center', padding: 12, backgroundColor: c.red, borderWidth: 3, borderColor: c.edge }}>
+          <View accessibilityLiveRegion="assertive" style={{ flexDirection: 'row', gap: 10, alignItems: 'center', padding: 12, backgroundColor: c.red, borderWidth: c.line(3), borderRadius: c.radius, borderColor: c.edge }}>
             <PixelIcon name="info" color={c.onRed} size={22} />
             <T weight="black" color={c.onRed} style={{ flex: 1 }}>
               {error}
@@ -467,7 +466,7 @@ function PhotoPicker({ medId, uri, onChange }: { medId: string; uri?: string; on
   return (
     <View style={{ gap: 10 }}>
       {uri ? (
-        <Image source={{ uri }} accessibilityLabel="Foto de la caja" style={{ width: '100%', maxWidth: 360, aspectRatio: 4 / 3, borderWidth: 4, borderColor: c.edge, backgroundColor: c.panel }} />
+        <Image source={{ uri }} accessibilityLabel="Foto de la caja" style={{ width: '100%', maxWidth: 360, aspectRatio: 4 / 3, borderWidth: c.line(4), borderRadius: c.radius, borderColor: c.edge, backgroundColor: c.panel }} />
       ) : null}
       <View style={{ flexDirection: 'row', gap: 10 }}>
         <Btn icon="camera" label={uri ? 'Otra foto' : 'Tomar foto'} style={{ flex: 1 }} onPress={() => pick('camera')} disabled={busy} />

@@ -3,7 +3,7 @@ import { useEffect, useState } from 'react';
 import { Animated, Easing, Image, View } from 'react-native';
 
 import { NATIVE_DRIVER, useReducedMotion } from '@/components/motion';
-import { instructionPixel, PixelIcon } from '@/components/Pixel';
+import { FormIcon, instructionPixel, PixelIcon } from '@/components/Pixel';
 import { showSnack } from '@/components/Snackbar';
 import { useTheme } from '@/components/theme';
 import { Back, Btn, Capsule, P, Panel, Screen, T } from '@/components/ui';
@@ -17,8 +17,10 @@ export default function AlarmScreen() {
   // Una o varias tomas de la misma hora, separadas por comas. Se registran de una en una.
   const { key: param } = useLocalSearchParams<{ key: string }>();
   const data = useData();
-  const { c } = useTheme();
-  const reduced = useReducedMotion();
+  const { c, clara } = useTheme();
+  const still = useReducedMotion();
+  // El diseño claro es tranquilo: sin rebotes ni parpadeos.
+  const reduced = still || clara;
   const [bounce] = useState(() => new Animated.Value(0));
   const [blink] = useState(() => new Animated.Value(1));
   const [doneKey, setDoneKey] = useState('');
@@ -105,7 +107,7 @@ export default function AlarmScreen() {
             <Image
               source={{ uri: med.photoUri }}
               accessibilityLabel={`Foto de la caja de ${med.name}`}
-              style={{ width: 260, height: 180, borderWidth: 4, borderColor: c.yellow, backgroundColor: c.panel }}
+              style={{ width: 260, height: 180, borderWidth: c.line(4), borderRadius: c.radius, borderColor: c.yellow, backgroundColor: c.panel }}
             />
             <P size={10} color={c.muted}>
               ASÍ SE VE TU CAJA
@@ -120,7 +122,7 @@ export default function AlarmScreen() {
               ],
             }}
           >
-            <Capsule color={med.color} width={160} />
+            {clara ? <FormIcon form={med.form} color={med.color} size={150} /> : <Capsule color={med.color} width={160} />}
           </Animated.View>
         )}
       </View>
@@ -133,7 +135,7 @@ export default function AlarmScreen() {
           {amountLine(med)}
         </T>
         {med.instructions.map((n) => (
-          <View key={n} style={{ flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 10, paddingHorizontal: 18, backgroundColor: c.panel, borderWidth: 3, borderColor: c.yellow, boxShadow: '4px 4px 0px #000000' }}>
+          <View key={n} style={{ flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 10, paddingHorizontal: 18, backgroundColor: c.panel, borderWidth: c.line(3), borderRadius: c.radius, borderColor: c.yellow, boxShadow: c.shadow(4) }}>
             <PixelIcon name={instructionPixel(n)} color={c.yellow} size={24} />
             <T weight="black" size={23}>
               {n}
@@ -146,7 +148,7 @@ export default function AlarmScreen() {
         <View style={{ gap: 14 }}>
           <Panel style={{ backgroundColor: c.green, alignItems: 'center' }}>
             <P size={17} color={c.onGreen} style={{ textAlign: 'center' }}>
-              {done ? `¡+${POINTS_PER_DOSE}!\nBIEN HECHO` : 'YA REGISTRASTE\nESTA TOMA'}
+              {done ? (clara ? 'TOMA REGISTRADA' : `¡+${POINTS_PER_DOSE}!\nBIEN HECHO`) : 'YA REGISTRASTE\nESTA TOMA'}
             </P>
           </Panel>
           {pending.length ? (

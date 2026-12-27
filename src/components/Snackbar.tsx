@@ -61,9 +61,9 @@ export function SnackbarHost() {
           alignItems: 'center',
           gap: 12,
           backgroundColor: c.yellow,
-          borderWidth: 3,
+          borderWidth: c.line(3), borderRadius: c.radius,
           borderColor: c.edge,
-          boxShadow: '4px 4px 0px #000000',
+          boxShadow: c.shadow(4),
           paddingVertical: 8,
           paddingLeft: 14,
           paddingRight: 8,
@@ -80,7 +80,7 @@ export function SnackbarHost() {
               snack.undo?.();
               hide();
             }}
-            style={{ minHeight: 44, paddingHorizontal: 12, justifyContent: 'center', backgroundColor: c.bg, borderWidth: 3, borderColor: c.edge }}
+            style={{ minHeight: 44, paddingHorizontal: 12, justifyContent: 'center', backgroundColor: c.bg, borderWidth: c.line(3), borderRadius: c.radius, borderColor: c.edge }}
           >
             <T weight="black" size={16} color={c.ink}>
               Deshacer

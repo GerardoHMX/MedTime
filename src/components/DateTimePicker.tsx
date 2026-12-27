@@ -28,7 +28,7 @@ function Cell({ label, sub, a11y, selected, marked, columns, onPress }: { label:
         accessibilityState={{ selected }}
         accessibilityLabel={a11y}
         onPress={onPress}
-        style={{ minHeight: 50, alignItems: 'center', justifyContent: 'center', backgroundColor: selected ? c.yellow : c.bg, borderWidth: 3, borderColor: marked && !selected ? c.yellow : c.edge }}
+        style={{ minHeight: 50, alignItems: 'center', justifyContent: 'center', backgroundColor: selected ? c.yellow : c.bg, borderWidth: c.line(3), borderRadius: c.radius, borderColor: marked && !selected ? c.yellow : c.edge }}
       >
         <T weight="black" size={20} color={selected ? c.onYellow : c.ink}>
           {label}
@@ -166,7 +166,7 @@ function Calendar({ value, onPick, onClose }: { value: string; onPick: (date: st
       accessibilityRole="button"
       accessibilityLabel={dir > 0 ? 'Mes siguiente' : 'Mes anterior'}
       onPress={() => setMonth(new Date(month.getFullYear(), month.getMonth() + dir, 1))}
-      style={{ width: 54, height: 54, alignItems: 'center', justifyContent: 'center', backgroundColor: c.yellow, borderWidth: 3, borderColor: c.edge }}
+      style={{ width: 54, height: 54, alignItems: 'center', justifyContent: 'center', backgroundColor: c.yellow, borderWidth: c.line(3), borderRadius: c.radius, borderColor: c.edge }}
     >
       <PixelIcon name={dir > 0 ? 'next' : 'back'} color={c.onYellow} size={22} />
     </Pressable>

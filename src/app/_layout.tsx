@@ -1,10 +1,11 @@
+import { AtkinsonHyperlegible_400Regular, AtkinsonHyperlegible_700Bold } from '@expo-google-fonts/atkinson-hyperlegible';
 import { Nunito_700Bold, Nunito_800ExtraBold, Nunito_900Black } from '@expo-google-fonts/nunito';
 import { Silkscreen_700Bold, useFonts } from '@expo-google-fonts/silkscreen';
 import { router, Stack } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect, useState } from 'react';
-import { AppState } from 'react-native';
+import { AppState, Platform } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 import { AppLoader } from '@/components/AppLoader';
@@ -17,7 +18,7 @@ import { actions, getData, loadData, isLoaded, onDataSaved, useLoaded } from '@/
 SplashScreen.preventAutoHideAsync().catch(() => {});
 
 export default function RootLayout() {
-  const [fontsLoaded] = useFonts({ Silkscreen_700Bold, Nunito_700Bold, Nunito_800ExtraBold, Nunito_900Black });
+  const [fontsLoaded] = useFonts({ AtkinsonHyperlegible_400Regular, AtkinsonHyperlegible_700Bold, Silkscreen_700Bold, Nunito_700Bold, Nunito_800ExtraBold, Nunito_900Black });
   const loaded = useLoaded();
   const { c } = useTheme();
   const ready = fontsLoaded && loaded;
@@ -33,6 +34,13 @@ export default function RootLayout() {
     const t = setTimeout(() => setLoaderGone(true), 320);
     return () => clearTimeout(t);
   }, [ready]);
+
+  // En la web, el navegador muestra estos colores alrededor de la app.
+  useEffect(() => {
+    if (Platform.OS !== 'web' || !ready) return;
+    document.body.style.backgroundColor = c.bg;
+    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', c.bg);
+  }, [ready, c.bg]);
 
   // Cargar datos y mantener las alarmas al día.
   useEffect(() => {
@@ -82,7 +90,7 @@ export default function RootLayout() {
 
   return (
     <SafeAreaProvider>
-      <StatusBar style="light" />
+      <StatusBar style={c.light ? 'dark' : 'light'} />
       {/* Sin pestañas: Inicio tiene solo lo necesario y cada cosa vive en su propia pantalla. */}
       <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: c.bg }, animation: 'slide_from_right' }}>
         <Stack.Screen name="index" />

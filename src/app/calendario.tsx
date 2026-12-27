@@ -19,7 +19,7 @@ function look(state: DayState, c: Palette) {
     case 'full':
       return { bg: c.green, fg: c.onGreen, mark: '✓', label: 'Completo', text: c.okText };
     case 'partial':
-      return { bg: c.yellow, fg: c.onYellow, mark: '½', label: 'Parcial', text: c.warnText };
+      return { bg: c.partial, fg: c.onPartial, mark: '½', label: 'Parcial', text: c.warnText };
     case 'none':
       return { bg: c.red, fg: c.onRed, mark: '✗', label: 'Sin tomar', text: c.badText };
     case 'today':
@@ -61,14 +61,14 @@ export default function CalendarScreen() {
       <Header title="MI CALENDARIO" />
       <Btn icon="share" label="Informe para el médico" onPress={() => router.push('/informe')} />
 
-      <View accessibilityRole="tablist" style={{ flexDirection: 'row', borderWidth: 4, borderColor: c.edge, boxShadow: '4px 4px 0px #000000' }}>
+      <View accessibilityRole="tablist" style={{ flexDirection: 'row', overflow: 'hidden', borderWidth: c.line(4), borderRadius: c.radius, borderColor: c.edge, boxShadow: c.shadow(4) }}>
         {(['week', 'month'] as const).map((v, i) => (
           <Pressable
             key={v}
             accessibilityRole="tab"
             accessibilityState={{ selected: view === v }}
             onPress={() => setView(v)}
-            style={{ flex: 1, height: 50, alignItems: 'center', justifyContent: 'center', backgroundColor: view === v ? c.yellow : c.panel, borderLeftWidth: i ? 4 : 0, borderColor: c.edge }}
+            style={{ flex: 1, height: 50, alignItems: 'center', justifyContent: 'center', backgroundColor: view === v ? c.yellow : c.panel, borderLeftWidth: i ? c.line(4) : 0, borderColor: c.edge }}
           >
             <P size={13} color={view === v ? c.onYellow : c.ink}>
               {v === 'week' ? 'SEMANA' : 'MES'}
@@ -82,7 +82,7 @@ export default function CalendarScreen() {
           const l = look(s, c);
           return (
             <View key={s} style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
-              <View style={{ width: 22, height: 22, alignItems: 'center', justifyContent: 'center', backgroundColor: l.bg, borderWidth: 2, borderColor: c.edge }}>
+              <View style={{ width: 22, height: 22, alignItems: 'center', justifyContent: 'center', backgroundColor: l.bg, borderWidth: c.line(2), borderRadius: c.radius, borderColor: c.edge }}>
                 <T weight="black" size={13} color={l.fg}>
                   {l.mark}
                 </T>
@@ -144,7 +144,7 @@ export default function CalendarScreen() {
                       alignItems: 'center',
                       justifyContent: 'center',
                       backgroundColor: l.bg,
-                      borderWidth: 3,
+                      borderWidth: c.line(3), borderRadius: c.radius,
                       borderColor: isToday ? c.ink : c.edge,
                       outlineWidth: isSel ? 3 : 0,
                       outlineColor: c.yellow,
@@ -154,7 +154,7 @@ export default function CalendarScreen() {
                     <T weight="black" size={17} color={l.fg} style={{ lineHeight: 19 }}>
                       {day.getDate()}
                     </T>
-                    <T weight="black" size={11} color={l.fg} style={{ lineHeight: 13 }}>
+                    <T weight="black" size={11} color={l.fg} style={{ lineHeight: 14 }}>
                       {isToday ? 'HOY' : l.mark}
                     </T>
                   </Pressable>
@@ -185,10 +185,9 @@ function Nav({ title, onPrev, onNext, prevLabel, nextLabel }: { title: string; o
         alignItems: 'center',
         justifyContent: 'center',
         backgroundColor: c.panel,
-        borderWidth: 3,
+        borderWidth: c.line(3), borderRadius: c.radius,
         borderColor: c.edge,
-        boxShadow: pressed ? 'none' : '0px 4px 0px #000000',
-        transform: [{ translateY: pressed ? 4 : 0 }],
+        ...c.sink(pressed, 4),
       })}
     >
       <PixelIcon name={dir} color={c.yellow} size={20} />
@@ -212,7 +211,7 @@ function WeekRow({ day, p, isToday }: { day: Date; p: DayProgress; isToday: bool
     <View
       accessible
       accessibilityLabel={`${isToday ? 'Hoy, ' : ''}${DOW[day.getDay()]} ${day.getDate()}: ${p.total ? `${l.label}, ${p.taken} de ${p.total} tomas` : 'sin tomas'}`}
-      style={{ flexDirection: 'row', alignItems: 'center', gap: 10, padding: 10, backgroundColor: c.panel, borderWidth: 3, borderColor: isToday ? c.yellow : c.edge, boxShadow: '4px 4px 0px #000000' }}
+      style={{ flexDirection: 'row', alignItems: 'center', gap: 10, padding: 10, backgroundColor: c.panel, borderWidth: c.line(3), borderRadius: c.radius, borderColor: isToday ? c.yellow : c.edge, boxShadow: c.shadow(4) }}
     >
       <View style={{ width: 54, alignItems: 'center' }}>
         <P size={10} color={c.muted}>
@@ -242,7 +241,7 @@ function WeekRow({ day, p, isToday }: { day: Date; p: DayProgress; isToday: bool
         </T>
       </View>
       {l.mark && p.state !== 'today' ? (
-        <View style={{ width: 42, height: 42, alignItems: 'center', justifyContent: 'center', backgroundColor: l.bg, borderWidth: 3, borderColor: c.edge }}>
+        <View style={{ width: 42, height: 42, alignItems: 'center', justifyContent: 'center', backgroundColor: l.bg, borderWidth: c.line(3), borderRadius: c.radius, borderColor: c.edge }}>
           <T weight="black" size={22} color={l.fg}>
             {l.mark}
           </T>

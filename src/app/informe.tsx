@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react';
 import { Platform, TextInput, View } from 'react-native';
 
 import { showSnack } from '@/components/Snackbar';
-import { FONT, useTheme } from '@/components/theme';
+import { useTheme } from '@/components/theme';
 import { Btn, Choice, Header, Panel, Screen, T } from '@/components/ui';
 import { useNow } from '@/components/useNow';
 import { dateKey } from '@/lib/dates';
@@ -14,7 +14,7 @@ import { actions, useData } from '@/state/store';
 export default function ReportScreen() {
   const data = useData();
   const now = useNow();
-  const { c, fs } = useTheme();
+  const { c, fs, font } = useTheme();
   const [days, setDays] = useState(30);
   const [busy, setBusy] = useState(false);
   const patient = data.settings.patientName ?? '';
@@ -47,10 +47,10 @@ export default function ReportScreen() {
           value={patient}
           onChangeText={(patientName) => actions.updateSettings({ patientName })}
           placeholder="Opcional. Ej. Rosa Pérez"
-          placeholderTextColor="#8C93C4"
+          placeholderTextColor={c.placeholder}
           accessibilityLabel="Nombre de quien toma las medicinas"
           autoCapitalize="words"
-          style={{ height: 58, paddingHorizontal: 14, fontFamily: FONT.black, fontSize: fs(19), color: c.onYellow, backgroundColor: c.capWhite, borderWidth: 4, borderColor: c.edge }}
+          style={{ height: 58, paddingHorizontal: 14, fontFamily: font.black, fontSize: fs(19), color: c.onField, backgroundColor: c.field, borderWidth: c.line(4), borderRadius: c.radius, borderColor: c.fieldEdge }}
         />
       </View>
 

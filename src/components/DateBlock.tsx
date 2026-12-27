@@ -12,17 +12,17 @@ export function DateBlock({ date, past }: { date: string; past?: boolean }) {
   const { c } = useTheme();
   const d = parseDateKey(date);
   return (
-    <View style={{ width: 66, borderWidth: 3, borderColor: c.edge, backgroundColor: c.capWhite, opacity: past ? 0.55 : 1 }}>
+    <View style={{ width: 66, overflow: 'hidden', borderWidth: c.line(3), borderRadius: c.radius, borderColor: c.edge, backgroundColor: c.field, opacity: past ? 0.55 : 1 }}>
       <View style={{ backgroundColor: past ? c.faint : c.red, alignItems: 'center', paddingVertical: 3 }}>
         <P size={10} color="#FFFFFF">
           {MONTHS_SHORT[d.getMonth()]}
         </P>
       </View>
       <View style={{ alignItems: 'center', paddingVertical: 4 }}>
-        <P size={20} color={c.onYellow}>
+        <P size={20} color={c.onField}>
           {String(d.getDate())}
         </P>
-        <T weight="black" size={13} color={c.onYellow}>
+        <T weight="black" size={13} color={c.onField}>
           {WEEKDAY_NAMES[d.getDay()].slice(0, 3)}
         </T>
       </View>

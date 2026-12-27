@@ -4,7 +4,7 @@ import { TextInput, View } from 'react-native';
 
 import { DateTimePicker } from '@/components/DateTimePicker';
 import { showSnack } from '@/components/Snackbar';
-import { FONT, useTheme } from '@/components/theme';
+import { useTheme } from '@/components/theme';
 import { Back, Btn, Choice, P, Screen, T } from '@/components/ui';
 import { APPOINTMENT_KINDS, DEFAULT_REMINDERS, kindLabel, REMINDER_OPTIONS } from '@/lib/appointments';
 import { addDays, dateKey } from '@/lib/dates';
@@ -38,18 +38,18 @@ export default function AppointmentForm() {
   const data = useData();
   const existing = (data.appointments ?? []).find((x) => x.id === id);
   const [a, setA] = useState<Appointment>(() => existing ?? newAppointment());
-  const { c, fs } = useTheme();
+  const { c, fs, font, clara } = useTheme();
   const set = (patch: Partial<Appointment>) => setA((prev) => ({ ...prev, ...patch }));
 
   const input = {
     height: 58,
     paddingHorizontal: 14,
-    fontFamily: FONT.black,
+    fontFamily: font.black,
     fontSize: fs(19),
-    color: c.onYellow,
-    backgroundColor: c.capWhite,
-    borderWidth: 4,
-    borderColor: c.edge,
+    color: c.onField,
+    backgroundColor: c.field,
+    borderWidth: c.line(4), borderRadius: c.radius,
+    borderColor: c.fieldEdge,
   };
 
   const save = () => {
@@ -70,7 +70,7 @@ export default function AppointmentForm() {
       footer={<Btn variant="green" pixel size={16} icon="check" label="GUARDAR CITA" height={62} onPress={save} />}
     >
       <Back label="Cancelar" />
-      <P size={18} color={c.yellow} accessibilityRole="header">
+      <P size={clara ? 25 : 18} color={clara ? c.ink : c.yellow} accessibilityRole="header">
         {existing ? 'EDITAR CITA' : 'NUEVA CITA'}
       </P>
 
@@ -83,7 +83,7 @@ export default function AppointmentForm() {
       </Field>
 
       <Field label="Nombre" hint={`Opcional. Si lo dejas vacío dirá «${kindLabel(a.kind)}».`}>
-        <TextInput value={a.title} onChangeText={(title) => set({ title })} placeholder={PLACEHOLDERS[a.kind] ?? 'Ej. Control anual'} placeholderTextColor="#8C93C4" accessibilityLabel="Nombre de la cita" style={input} />
+        <TextInput value={a.title} onChangeText={(title) => set({ title })} placeholder={PLACEHOLDERS[a.kind] ?? 'Ej. Control anual'} placeholderTextColor={c.placeholder} accessibilityLabel="Nombre de la cita" style={input} />
       </Field>
 
       <Field label="Fecha y hora">
@@ -91,11 +91,11 @@ export default function AppointmentForm() {
       </Field>
 
       <Field label="Médico" hint="Opcional">
-        <TextInput value={a.doctor} onChangeText={(doctor) => set({ doctor })} placeholder="Ej. Dra. Pérez (cardióloga)" placeholderTextColor="#8C93C4" accessibilityLabel="Médico" style={input} />
+        <TextInput value={a.doctor} onChangeText={(doctor) => set({ doctor })} placeholder="Ej. Dra. Pérez (cardióloga)" placeholderTextColor={c.placeholder} accessibilityLabel="Médico" style={input} />
       </Field>
 
       <Field label="Lugar" hint="Opcional">
-        <TextInput value={a.place} onChangeText={(place) => set({ place })} placeholder="Ej. Hospital General, consultorio 204" placeholderTextColor="#8C93C4" accessibilityLabel="Lugar" style={input} />
+        <TextInput value={a.place} onChangeText={(place) => set({ place })} placeholder="Ej. Hospital General, consultorio 204" placeholderTextColor={c.placeholder} accessibilityLabel="Lugar" style={input} />
       </Field>
 
       <Field label="Preparación y notas" hint="Toca para agregar, o escribe lo que te indicaron">
@@ -108,7 +108,7 @@ export default function AppointmentForm() {
           value={a.notes}
           onChangeText={(notes) => set({ notes })}
           placeholder="Ej. Llevar la orden del médico"
-          placeholderTextColor="#8C93C4"
+          placeholderTextColor={c.placeholder}
           accessibilityLabel="Preparación y notas"
           multiline
           style={[input, { height: undefined, minHeight: 100, paddingTop: 12, textAlignVertical: 'top' }]}
