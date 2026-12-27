@@ -25,6 +25,8 @@ self.addEventListener('fetch', (event) => {
   if (req.method !== 'GET' || url.origin !== self.location.origin) return;
   // El marco de la promoción no es la app: no debe guardarse como su copia sin conexión.
   if (url.pathname === BASE + 'widget.html') return;
+  // La página de presentación tampoco.
+  if (url.pathname.startsWith(BASE + 'conoce')) return;
 
   if (req.mode === 'navigate') {
     event.respondWith(

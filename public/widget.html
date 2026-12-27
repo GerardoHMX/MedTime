@@ -4,10 +4,13 @@
     <meta charset="utf-8" />
     <meta name="robots" content="noindex" />
     <title>Lienzo Web</title>
-    <!-- Promoción y opiniones, aisladas de la app. index.html abre esta página en un marco
+    <!-- Promoción y opiniones, aisladas de la app. index.html y conoce/ abren esta página en un marco
          con sandbox y sin allow-same-origin: el código externo no puede leer las medicinas. -->
     <style>
       :root { --lienzo-arriba: 84px; --lienzo-abajo: 24px; }
+      /* En la presentación (conoce/) la tarjeta sale abajo; en el teléfono deja libre el botón «Opinar». */
+      html[data-conoce] { --lienzo-abajo: 0px; }
+      @media (max-width: 760px) { html[data-conoce] { --lienzo-abajo: 64px; } }
       html, body { margin: 0; background: transparent; }
     </style>
   </head>
@@ -21,7 +24,9 @@
         s.src = 'https://tuwebapp.es/widget/v1.js';
         s.dataset.site = 'MedTime';
         s.dataset.theme = 'black';
-        s.dataset.position = 'top-right';
+        var conoce = params.get('desde') === 'conoce';
+        document.documentElement.toggleAttribute('data-conoce', conoce);
+        s.dataset.position = conoce ? 'bottom-right' : 'top-right';
         s.dataset.when = 'body[data-inicio]';
         s.dataset.feedback = 'manual';
         if (params.get('promo') === 'off') s.dataset.promo = 'off';

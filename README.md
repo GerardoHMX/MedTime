@@ -6,6 +6,8 @@
 
 **▶ Úsala ahora desde el navegador:** https://gerardohmx.github.io/MedTime/
 
+**Página de presentación:** https://gerardohmx.github.io/MedTime/conoce/ (código en `public/conoce/`)
+
 > Esta app no sustituye las indicaciones de un médico.
 
 ---

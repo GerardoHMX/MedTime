@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="es" data-estilo="clara">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>MedTime · Tu medicina, a su hora</title>
+  <meta name="description" content="Recordatorio de medicinas gratuito y en español. Te dice qué toca, cuánto y cómo tomarlo, y lo registras con un botón. Sin cuentas: tus datos se quedan en tu dispositivo.">
+  <link rel="canonical" href="https://gerardohmx.github.io/MedTime/conoce/">
+  <meta name="theme-color" content="#FFFFFF">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="es_MX">
+  <meta property="og:title" content="MedTime · Tu medicina, a su hora">
+  <meta property="og:description" content="Recordatorio de medicinas gratuito, en tres diseños: Clara, Oscura y Arcade.">
+  <meta property="og:url" content="https://gerardohmx.github.io/MedTime/conoce/">
+  <meta property="og:image" content="https://gerardohmx.github.io/MedTime/conoce/og.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" type="image/png" href="icono.png">
+  <link rel="apple-touch-icon" href="icono.png">
+  <link rel="stylesheet" href="estilos.css">
+  <script>
+    // Antes de pintar: quien usa el teléfono en oscuro empieza en Oscura.
+    if (matchMedia('(prefers-color-scheme: dark)').matches) document.documentElement.dataset.estilo = 'oscura';
+  </script>
+</head>
+<body>
+  <a class="saltar" href="#contenido">Saltar al contenido</a>
+
+  <header class="barra">
+    <a class="marca" href="#contenido"><img src="icono.png" alt="" width="36" height="36"><span>MedTime</span></a>
+    <nav aria-label="Secciones">
+      <a href="#dia">Un día</a>
+      <a href="#funciones">Funciones</a>
+      <a href="#preguntas">Preguntas</a>
+      <a href="#instalar">Instalar</a>
+    </nav>
+    <a class="boton chico" href="../">Abrir la app</a>
+  </header>
+
+  <main id="contenido">
+    <section class="portada">
+      <div class="portada-texto">
+        <h1>Tu medicina, a&nbsp;su hora.</h1>
+        <p class="entrada">MedTime te dice qué toca, cuánto y cómo tomarlo. Tú lo registras con un solo botón.</p>
+        <div class="acciones">
+          <a class="boton" href="../">Abrir MedTime</a>
+          <button class="boton linea" type="button" data-compartir>Compartir</button>
+        </div>
+        <p class="nota">Gratis y sin crear cuenta. Tus datos se quedan en tu dispositivo.</p>
+      </div>
+      <div class="portada-app">
+        <fieldset class="selector">
+          <legend>Elige cómo la quieres ver</legend>
+          <div class="opciones">
+            <label><input type="radio" name="estilo" value="clara" checked><span>Clara</span></label>
+            <label><input type="radio" name="estilo" value="oscura"><span>Oscura</span></label>
+            <label><input type="radio" name="estilo" value="arcade"><span>Arcade</span></label>
+          </div>
+        </fieldset>
+        <div class="telefono"><img data-pantalla="alarma" src="img/clara-alarma.webp" width="780" height="1600" alt="Alarma de MedTime a las 08:00: Losartán 50 mg, 1 tableta, con alimentos, y el botón «Ya la tomé»"></div>
+        <p class="para-quien" id="paraQuien" aria-live="polite">Fondo blanco y letra fácil de leer.</p>
+      </div>
+    </section>
+
+    <section class="dia" id="dia">
+      <div class="dia-texto">
+        <h2>Pruébala: un día con MedTime</h2>
+        <p class="entrada">Registra cada toma y llena el frasco.</p>
+        <ol class="tomas" id="tomas">
+          <li data-color="#FF3B4E"><time>07:30</time><div><b>Omeprazol</b><span>1 cápsula, en ayunas</span></div><button class="boton chico" type="button">Ya la tomé</button></li>
+          <li data-color="#3FA7FF"><time>08:00</time><div><b>Losartán</b><span>1 tableta, con alimentos</span></div><button class="boton chico" type="button">Ya la tomé</button></li>
+          <li data-color="#FF9F1C"><time>14:00</time><div><b>Ambroxol</b><span>5 ml de jarabe</span></div><button class="boton chico" type="button">Ya la tomé</button></li>
+          <li data-color="#3FA7FF"><time>20:00</time><div><b>Losartán</b><span>1 tableta, con alimentos</span></div><button class="boton chico" type="button">Ya la tomé</button></li>
+        </ol>
+        <div class="acciones">
+          <button class="boton linea" type="button" id="oir" aria-pressed="false">Escuchar la alarma</button>
+          <button class="boton linea" type="button" id="otra" hidden>Empezar otra vez</button>
+        </div>
+      </div>
+      <div class="frasco-zona">
+        <div class="frasco" id="frasco" aria-hidden="true"><i class="tapa"></i><div class="vidrio"></div></div>
+        <p class="cuenta" id="cuenta" role="status">0 de 4 tomas</p>
+      </div>
+    </section>
+
+    <section class="funciones" id="funciones">
+      <h2>Todo lo que preguntan en la consulta, ya apuntado</h2>
+
+      <article class="funcion">
+        <div class="telefono corto"><img data-pantalla="calendario" src="img/clara-calendario.webp" width="780" height="1600" loading="lazy" alt="Calendario del mes con los días completos en verde y los parciales en amarillo"></div>
+        <div>
+          <h3>Un calendario que se entiende de un vistazo</h3>
+          <p>Verde si tomaste todo, amarillo si faltó algo, rojo si no tomaste nada. Toca un día y verás qué tomas cumpliste.</p>
+          <p>Antes de la cita, genera el <b>informe para el médico</b>: un PDF de 7 días, 30 días o 3 meses. Tú decides a quién enviarlo.</p>
+        </div>
+      </article>
+
+      <article class="funcion inversa">
+        <div class="telefono corto"><img data-pantalla="medicinas" src="img/clara-medicinas.webp" width="780" height="1600" loading="lazy" alt="Lista de medicinas con horarios y la reserva que queda de cada una"></div>
+        <div>
+          <h3>Te avisa antes de que se acaben</h3>
+          <p>Apunta cuántas tienes en casa. MedTime descuenta cada toma y te recuerda reponerlas cuando quedan 5, 2 y 1 días.</p>
+          <p>Escribe la receta como te la dieron, «cada 8 horas por 7 días», y agrega una <b>foto de la caja</b> para no confundirlas.</p>
+        </div>
+      </article>
+
+      <article class="funcion">
+        <div class="telefono corto"><img data-pantalla="citas" src="img/clara-citas.webp" width="780" height="1600" loading="lazy" alt="Cita de Cardiología en 3 días, con el aviso de ayuno de 8 horas"></div>
+        <div>
+          <h3>Citas y análisis, con su preparación</h3>
+          <p>Guarda la fecha, el lugar y el médico. Si hay que ir en ayunas, lo verás junto a la cita.</p>
+          <p>Puedes recibir el aviso un día antes y también dos horas antes.</p>
+        </div>
+      </article>
+    </section>
+
+    <section class="facil">
+      <h2>Hecha para que la use cualquiera en casa</h2>
+      <ul>
+        <li><b class="muestra-letra">Letra grande</b><span>Y un modo de alto contraste, si cuesta leer la pantalla.</span></li>
+        <li><b>Lectura en voz alta</b><span>La alarma puede decir qué medicina toca y cuánta.</span></li>
+        <li><b>Media tableta</b><span>También acepta ml, gotas e inhalaciones.</span></li>
+        <li><b>Un respaldo</b><span>Un archivo con todo, para pasarlo a otro teléfono.</span></li>
+      </ul>
+    </section>
+
+    <section class="preguntas" id="preguntas">
+      <h2>Preguntas frecuentes</h2>
+      <div>
+        <details open><summary>¿Suena si cierro la app?</summary><p>En la app para Android, sí: el teléfono guarda las alarmas y suenan sin internet y con la app cerrada. No uses «Forzar detención» en los ajustes del teléfono, porque eso sí las cancela, y revisa que el ahorro de batería no limite a MedTime.</p><p>En la versión web, no: ningún navegador garantiza alarmas con la página cerrada.</p></details>
+        <details><summary>¿Y si le bajan el volumen al teléfono?</summary><p>En Android, la alarma usa el volumen de «Alarma», que es distinto al de llamadas y al de música. Si no registras la toma, vuelve a avisar a los 10 y a los 20 minutos.</p></details>
+        <details><summary>¿Quién puede ver mis medicinas?</summary><p>Solo quien use tu dispositivo. No hay cuentas y MedTime no envía tus datos a ningún servidor. El informe y el resumen salen de tu teléfono solo cuando tú los compartes.</p></details>
+        <details><summary>¿Cuánto cuesta?</summary><p>Nada. El <a href="https://github.com/GerardoHMX/MedTime">código está en GitHub</a> para quien quiera revisarlo.</p></details>
+        <details><summary>¿Reemplaza a mi médico?</summary><p>No. MedTime recuerda lo que tú apuntas. Sigue siempre las indicaciones de tu médico.</p></details>
+      </div>
+    </section>
+
+    <section class="instalar" id="instalar">
+      <h2>Instálala</h2>
+      <div class="equipos">
+        <article>
+          <h3>Android</h3>
+          <div data-con-apk hidden>
+            <p>Descarga la app con alarmas. Al abrir el archivo, el teléfono te pedirá permiso para instalarlo.</p>
+            <a class="boton" data-apk href="https://github.com/GerardoHMX/MedTime/releases/latest">Descargar para Android</a>
+          </div>
+          <div data-sin-apk>
+            <p>Abre MedTime en Chrome, toca el menú <b>⋮</b> y elige <b>Instalar app</b>.</p>
+            <p>Esta es la versión web, sin alarmas cuando está cerrada.</p>
+          </div>
+        </article>
+        <article>
+          <h3>iPhone</h3>
+          <p>Abre MedTime en Safari, toca <b>Compartir</b> y elige <b>Agregar a pantalla de inicio</b>.</p>
+          <p>Por ahora en iPhone solo está la versión web, sin alarmas cuando está cerrada.</p>
+        </article>
+        <article>
+          <h3>Computadora</h3>
+          <p>Úsala directo en el navegador. Es cómoda para capturar recetas largas; después pasa todo al teléfono con un respaldo.</p>
+        </article>
+      </div>
+    </section>
+
+    <section class="cierre">
+      <h2>¿A quién le serviría?</h2>
+      <p class="entrada">Mándasela a esa persona que siempre pregunta si ya se tomó la pastilla.</p>
+      <div class="acciones">
+        <a class="boton" id="whatsapp" target="_blank" rel="noopener" href="https://wa.me/?text=MedTime%20te%20recuerda%20tus%20medicinas%20a%20su%20hora%3A%20https%3A%2F%2Fgerardohmx.github.io%2FMedTime%2Fconoce%2F">Enviar por WhatsApp</a>
+        <button class="boton linea" type="button" data-copiar>Copiar enlace</button>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <span>MedTime no sustituye las indicaciones de un médico.</span>
+    <a href="https://github.com/GerardoHMX/MedTime">Código en GitHub</a>
+  </footer>
+  <!-- Aparece cuando el widget de Lienzo Web está listo. -->
+  <button class="boton chico linea opinar" id="opinar" type="button" hidden>Opinar</button>
+  <div class="aviso" id="aviso" role="status"></div>
+  <script src="pagina.js" defer></script>
+</body>
+</html>
