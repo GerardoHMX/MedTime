@@ -1,5 +1,5 @@
 import { type ReactNode, useState } from 'react';
-import { Platform, View } from 'react-native';
+import { Linking, Platform, View } from 'react-native';
 
 import { InstallCard, ShareAppButton } from '@/components/InstallCard';
 import { PixelIcon } from '@/components/Pixel';
@@ -7,6 +7,7 @@ import { showSnack } from '@/components/Snackbar';
 import { StyleCards } from '@/components/StyleCards';
 import { useTheme } from '@/components/theme';
 import { Btn, Header, P, Panel, Screen, T, Toggle } from '@/components/ui';
+import { WEB_URL } from '@/lib/config';
 import { ALARMS_SUPPORTED, requestPermission, scheduleTest } from '@/lib/notifications';
 import { speak } from '@/lib/voice';
 import { applyBackup, createBackup, pickBackup, type PickedBackup } from '@/state/backup';
@@ -92,6 +93,8 @@ export default function SettingsScreen() {
       <T size={15} color={c.soft}>
         Tus datos se guardan solo en este dispositivo. Esta app no sustituye las indicaciones de tu médico.
       </T>
+
+      <Btn label="Aviso legal y privacidad" onPress={() => Linking.openURL(`${WEB_URL}conoce/legal/`).catch(() => {})} />
     </Screen>
   );
 }
