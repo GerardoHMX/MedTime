@@ -11,10 +11,11 @@ import { useData } from '@/state/store';
  *
  * Diseño "clara": fondo blanco, azul, letra Atkinson Hyperlegible (hecha para
  * baja visión), esquinas redondas e íconos de línea. Sin juego: ni puntos ni
- * racha. Los dos diseños usan las mismas pantallas; aquí se define lo que cambia.
+ * racha. "Oscura" es igual, con fondo azul noche. Todos los diseños usan las
+ * mismas pantallas; aquí se define lo que cambia.
  */
 
-export type StyleName = 'arcade' | 'clara';
+export type StyleName = 'arcade' | 'clara' | 'oscura';
 
 /** Bordes, esquinas y sombras de cada diseño. */
 interface Shape {
@@ -181,9 +182,45 @@ const clara: Colors = {
   light: true,
 };
 
+/** Clara de noche: azules suaves sobre azul noche, sin blancos intensos en áreas grandes. */
+const oscura: Colors = {
+  bg: '#0F1B2D',
+  deep: '#0F1B2D',
+  panel: '#1A2A42',
+  panel2: '#2B3E5C',
+  selected: '#24406B',
+  ink: '#F2F6FC',
+  soft: '#C3D0E2',
+  muted: '#C3D0E2',
+  faint: '#A3B2C8',
+  edge: '#3D5273',
+  grid: 'transparent',
+  yellow: '#9CC4FF',
+  onYellow: '#0A1626',
+  green: '#6BD699',
+  onGreen: '#06240F',
+  red: '#FF9A90',
+  onRed: '#2A0505',
+  blue: '#9CC4FF',
+  onBlue: '#0A1626',
+  okText: '#8FE0AE',
+  badText: '#FFB0A8',
+  warnText: '#F5CF7A',
+  capWhite: '#FFFFFF',
+  field: '#0A1424',
+  onField: '#F2F6FC',
+  fieldEdge: '#A3B2C8',
+  placeholder: '#A3B2C8',
+  partial: '#F2B73A',
+  onPartial: '#0C1B33',
+  barBg: '#0A1424',
+  light: false,
+};
+
 const PALETTES: Record<StyleName, { normal: Palette; contrast: Palette }> = {
   arcade: { normal: { ...arcade, ...arcadeShape }, contrast: { ...contrast, ...arcadeShape } },
   clara: { normal: { ...clara, ...claraShape }, contrast: { ...contrast, ...claraShape } },
+  oscura: { normal: { ...oscura, ...claraShape }, contrast: { ...contrast, ...claraShape } },
 };
 
 const FONTS = {
@@ -213,15 +250,20 @@ export const MED_COLORS: { name: string; hex: string }[] = [
   { name: 'Rosa', hex: '#FF5FA2' },
 ];
 
+/** Colores, formas y letra de un diseño, sin importar cuál esté puesto. */
+export const styleLook = (style: StyleName) => ({ c: PALETTES[style].normal, font: style === 'arcade' ? FONTS.arcade : FONTS.clara });
+
 export function useTheme() {
   const { settings } = useData();
   const hc = !!settings.highContrast;
   const scale = settings.largeText ? 1.2 : 1;
-  const style: StyleName = settings.style === 'clara' ? 'clara' : 'arcade';
+  const style: StyleName = settings.style && settings.style in PALETTES ? settings.style : 'arcade';
+  const clear = style !== 'arcade';
   return {
     c: PALETTES[style][hc ? 'contrast' : 'normal'],
-    font: FONTS[style],
-    clara: style === 'clara',
+    font: clear ? FONTS.clara : FONTS.arcade,
+    /** Pantallas del diseño claro, con fondo blanco u oscuro. */
+    clara: clear,
     hc,
     scale,
     fs: (size: number) => Math.round(size * scale),

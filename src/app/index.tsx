@@ -468,8 +468,9 @@ function Condition({ text }: { text: string }) {
 }
 
 function MenuButton({ label, icon, bg, fg, to }: { label: string; icon: PixelIconName; bg: string; fg: string; to: Href }) {
-  const { c, clara, scale } = useTheme();
-  const color = clara ? c.bg : fg;
+  const { c, clara, scale, hc } = useTheme();
+  // En oscuro, un botón casi blanco deslumbra: se usa un azul medio.
+  const [fill, onFill] = !clara ? [bg, fg] : c.light || hc ? [c.ink, c.bg] : [c.panel2, c.ink];
   return (
     <Pressable
       accessibilityRole="button"
@@ -482,14 +483,14 @@ function MenuButton({ label, icon, bg, fg, to }: { label: string; icon: PixelIco
         alignItems: 'center',
         justifyContent: 'center',
         gap: 10,
-        backgroundColor: clara ? c.ink : bg,
+        backgroundColor: fill,
         borderWidth: c.line(3), borderRadius: c.radius,
-        borderColor: clara ? c.ink : '#000',
+        borderColor: clara ? fill : '#000',
         ...c.sink(pressed, 5),
       })}
     >
-      <PixelIcon name={icon} color={color} size={clara ? 22 : 26} />
-      <T weight="black" size={clara && scale === 1 ? 20 : clara ? 17 : 18} color={color}>
+      <PixelIcon name={icon} color={onFill} size={clara ? 22 : 26} />
+      <T weight="black" size={clara && scale === 1 ? 20 : clara ? 17 : 18} color={onFill}>
         {label}
       </T>
     </Pressable>

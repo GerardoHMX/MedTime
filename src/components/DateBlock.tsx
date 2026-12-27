@@ -9,12 +9,12 @@ const MONTHS_SHORT = ['ENE', 'FEB', 'MAR', 'ABR', 'MAY', 'JUN', 'JUL', 'AGO', 'S
 
 /** Bloque de fecha estilo calendario. */
 export function DateBlock({ date, past }: { date: string; past?: boolean }) {
-  const { c } = useTheme();
+  const { c, clara } = useTheme();
   const d = parseDateKey(date);
   return (
     <View style={{ width: 66, overflow: 'hidden', borderWidth: c.line(3), borderRadius: c.radius, borderColor: c.edge, backgroundColor: c.field, opacity: past ? 0.55 : 1 }}>
       <View style={{ backgroundColor: past ? c.faint : c.red, alignItems: 'center', paddingVertical: 3 }}>
-        <P size={10} color="#FFFFFF">
+        <P size={10} color={clara ? c.onRed : '#FFFFFF'}>
           {MONTHS_SHORT[d.getMonth()]}
         </P>
       </View>

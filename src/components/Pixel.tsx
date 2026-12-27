@@ -243,7 +243,7 @@ export function FormIcon({ form, color, size = 40 }: { form: MedForm; color: str
   if (clara) {
     return (
       <Svg width={size} height={size} viewBox="0 0 32 32">
-        <G stroke={c.light ? c.ink : '#000000'} strokeWidth={1.6} strokeLinejoin="round" strokeLinecap="round">
+        <G stroke={c.ink} strokeWidth={1.6} strokeLinejoin="round" strokeLinecap="round">
           {smoothForm(form, color)}
         </G>
       </Svg>
