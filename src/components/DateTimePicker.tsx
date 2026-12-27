@@ -19,16 +19,17 @@ const SHORTCUTS: [string, number][] = [
 ];
 
 /** Casilla grande para elegir un día, una hora o los minutos. */
-function Cell({ label, sub, a11y, selected, marked, columns, onPress }: { label: string; sub?: string; a11y: string; selected: boolean; marked?: boolean; columns: number; onPress: () => void }) {
+function Cell({ label, sub, a11y, selected, marked, disabled, columns, onPress }: { label: string; sub?: string; a11y: string; selected: boolean; marked?: boolean; disabled?: boolean; columns: number; onPress: () => void }) {
   const { c } = useTheme();
   return (
     <View style={{ width: `${100 / columns}%`, padding: 3 }}>
       <Pressable
         accessibilityRole="radio"
-        accessibilityState={{ selected }}
+        accessibilityState={{ selected, disabled }}
         accessibilityLabel={a11y}
+        disabled={disabled}
         onPress={onPress}
-        style={{ minHeight: 50, alignItems: 'center', justifyContent: 'center', backgroundColor: selected ? c.yellow : c.bg, borderWidth: c.line(3), borderRadius: c.radius, borderColor: marked && !selected ? c.yellow : c.edge }}
+        style={{ minHeight: 50, opacity: disabled ? 0.35 : 1, alignItems: 'center', justifyContent: 'center', backgroundColor: selected ? c.yellow : c.bg, borderWidth: c.line(3), borderRadius: c.radius, borderColor: marked && !selected ? c.yellow : c.edge }}
       >
         <T weight="black" size={20} color={selected ? c.onYellow : c.ink}>
           {label}
@@ -43,7 +44,7 @@ function Cell({ label, sub, a11y, selected, marked, columns, onPress }: { label:
   );
 }
 
-/** Fecha y hora de una cita en una sola tarjeta, con un botón para cambiar cada una. */
+/** Fecha y hora de una cita en una sola tarjeta, con un botón para cambiar cada una. Solo de hoy en adelante. */
 export function DateTimePicker({ date, time, onChange }: { date: string; time: string; onChange: (patch: { date?: string; time?: string }) => void }) {
   const { c } = useTheme();
   const [open, setOpen] = useState<'date' | 'time' | null>(null);
@@ -72,7 +73,7 @@ export function DateTimePicker({ date, time, onChange }: { date: string; time: s
             </T>
           </View>
         </View>
-        {open === 'date' ? <Calendar value={date} onPick={pick} onClose={() => setOpen(null)} /> : null}
+        {open === 'date' ? <Calendar value={date} min={dateKey(today)} onPick={pick} onClose={() => setOpen(null)} /> : null}
         {open === 'time' ? <TimeOptions value={time} onChange={(t) => onChange({ time: t })} onClose={() => setOpen(null)} /> : null}
         {open ? null : (
           <View style={{ flexDirection: 'row', gap: 10 }}>
@@ -153,20 +154,23 @@ export function TimeField({ label, value, onChange }: { label: string; value: st
   );
 }
 
-/** Calendario de un mes para tocar el día. */
-function Calendar({ value, onPick, onClose }: { value: string; onPick: (date: string) => void; onClose: () => void }) {
+/** Calendario de un mes para tocar el día. Antes de `min` no se puede elegir. */
+function Calendar({ value, min, onPick, onClose }: { value: string; min?: string; onPick: (date: string) => void; onClose: () => void }) {
   const { c } = useTheme();
   const [month, setMonth] = useState(() => {
     const d = parseDateKey(value);
     return new Date(d.getFullYear(), d.getMonth(), 1);
   });
   const todayKey = dateKey(new Date());
+  const atStart = !!min && dateKey(month) <= min;
   const arrow = (dir: 1 | -1) => (
     <Pressable
       accessibilityRole="button"
+      accessibilityState={{ disabled: dir < 0 && atStart }}
+      disabled={dir < 0 && atStart}
       accessibilityLabel={dir > 0 ? 'Mes siguiente' : 'Mes anterior'}
       onPress={() => setMonth(new Date(month.getFullYear(), month.getMonth() + dir, 1))}
-      style={{ width: 54, height: 54, alignItems: 'center', justifyContent: 'center', backgroundColor: c.yellow, borderWidth: c.line(3), borderRadius: c.radius, borderColor: c.edge }}
+      style={{ width: 54, height: 54, opacity: dir < 0 && atStart ? 0.35 : 1, alignItems: 'center', justifyContent: 'center', backgroundColor: c.yellow, borderWidth: c.line(3), borderRadius: c.radius, borderColor: c.edge }}
     >
       <PixelIcon name={dir > 0 ? 'next' : 'back'} color={c.onYellow} size={22} />
     </Pressable>
@@ -192,7 +196,7 @@ function Calendar({ value, onPick, onClose }: { value: string; onPick: (date: st
         {monthGrid(month).map((d, i) => {
           if (!d) return <View key={`vacio${i}`} style={{ width: `${100 / 7}%` }} />;
           const key = dateKey(d);
-          return <Cell key={key} columns={7} label={String(d.getDate())} a11y={longDate(d)} selected={key === value} marked={key === todayKey} onPress={() => onPick(key)} />;
+          return <Cell key={key} columns={7} label={String(d.getDate())} a11y={longDate(d)} selected={key === value} marked={key === todayKey} disabled={!!min && key < min} onPress={() => onPick(key)} />;
         })}
       </View>
       <Btn variant="dark" label="Cerrar calendario" onPress={onClose} />

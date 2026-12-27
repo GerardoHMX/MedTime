@@ -53,6 +53,11 @@ export default function AppointmentForm() {
   };
 
   const save = () => {
+    // Por si el formulario se quedó abierto hasta el día siguiente.
+    if (a.date < dateKey(new Date())) {
+      showSnack('Esa fecha ya pasó. Elige hoy o un día después.');
+      return;
+    }
     const appt: Appointment = { ...a, title: a.title.trim(), doctor: a.doctor.trim(), place: a.place.trim(), notes: a.notes.trim() };
     actions.saveAppointment(appt);
     showSnack(appt.reminders.length ? 'Cita guardada. Te avisaremos antes.' : 'Cita guardada.');
