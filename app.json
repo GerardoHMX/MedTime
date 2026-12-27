@@ -71,6 +71,12 @@
       "typedRoutes": true,
       "baseUrl": "/MedTime"
     },
-    "backgroundColor": "#12103A"
+    "backgroundColor": "#12103A",
+    "extra": {
+      "eas": {
+        "projectId": "70cbfbd6-9a4c-4b67-8717-adc79f595910"
+      }
+    },
+    "owner": "juan.huizar"
   }
 }
